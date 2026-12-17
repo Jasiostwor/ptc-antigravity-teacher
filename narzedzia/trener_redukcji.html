@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trener Tablicy Równoważności (Redukcja Stanów) — PTC cz. 2</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.5;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.45rem; color: var(--accent); }
+    .sub { color: var(--muted); margin-bottom: 16px; font-size: 0.9rem; }
+    .grid { display: grid; grid-template-columns: 360px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 10px; font-size: 1.02rem;
+      border-bottom: 1px solid var(--border); padding-bottom: 6px;
+    }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 4px; }
+    select {
+      width: 100%; padding: 8px 10px; background: #0f172a; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; margin-bottom: 10px;
+    }
+    .btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+    button {
+      padding: 8px 12px; border: none; border-radius: 8px;
+      font-weight: 600; cursor: pointer; font-size: 0.86rem;
+    }
+    button:hover { opacity: 0.9; }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-amber { background: var(--amber); color: #451a03; }
+    .btn-muted { background: #334155; color: var(--text); }
+    table { border-collapse: collapse; font-family: monospace; font-size: 0.88rem; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: center; }
+    th { background: #0f172a; color: var(--accent); }
+    .tri-table { width: auto; }
+    .tri-cell {
+      min-width: 78px; height: 58px; cursor: pointer; position: relative;
+      background: #0b1220; transition: background .15s, border-color .15s;
+      vertical-align: middle; user-select: none;
+    }
+    .tri-cell:hover { background: #1e293b; }
+    .tri-cell.marked-x { background: #7f1d1d66; color: #fecaca; font-weight: 700; }
+    .tri-cell.marked-x2 { background: #9a341266; color: #fed7aa; font-weight: 700; }
+    .tri-cell.marked-x3 { background: #713f1288; color: #fef08a; font-weight: 700; }
+    .tri-cell.marked-eq { background: #14532d66; color: #bbf7d0; font-weight: 700; }
+    .tri-cell.err-wrong { outline: 2px solid var(--red); }
+    .tri-cell.err-ok { outline: 2px solid var(--green); }
+    .tri-empty { background: transparent; border: none; }
+    .tri-hdr { background: #0f172a; color: var(--accent); font-weight: 700; min-width: 36px; }
+    .deps { font-size: 0.76rem; color: #cbd5e1; display: block; line-height: 1.25; }
+    .badge { font-size: 0.92rem; font-weight: 800; display: block; }
+    .cause { font-size: 0.68rem; color: #fde68a; display: block; }
+    .status-box {
+      background: #0b1220; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; font-size: 0.88rem; margin-top: 10px;
+    }
+    .ok { color: #4ade80; font-weight: 700; }
+    .bad { color: #f87171; font-weight: 700; }
+    .info { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <h1>Trener Tablicy Równoważności (Redukcja Stanów)</h1>
+  <div class="sub">Klikaj kratki w dolnym trójkącie, aby wykreślać stany nierównoważne (<code>X</code>), albo prześledź kaskadową propagację <code>X1 → X2 → X3</code> krok po kroku.</div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>1. Wybierz automat do redukcji</h2>
+        <label for="exSelect">Przykład (wykład / ćwiczenia / zestaw):</label>
+        <select id="exSelect"></select>
+        <div id="exMeta" style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;"></div>
+        <table id="transTable"></table>
+      </div>
+
+      <div class="card">
+        <h2>2. Sterowanie i sprawdzanie</h2>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:#cbd5e1;margin-bottom:8px;">
+          <input type="checkbox" id="showDeps" checked />
+          Pokazuj pary zależności w kratkach (odznacz na „tryb egzaminacyjny”)
+        </label>
+        <div class="btns">
+          <button class="btn-green" id="checkBtn">Sprawdź moje zaznaczenia</button>
+          <button class="btn-primary" id="nextPassBtn">Pokaż kolejny przebieg →</button>
+          <button class="btn-amber" id="solveAllBtn">Pokaż pełne rozwiązanie</button>
+          <button class="btn-muted" id="resetBtn">Wyczyść tablicę</button>
+        </div>
+        <div id="statusBox" class="status-box">
+          Kliknij kratkę, aby przełączyć: <b>puste</b> → <b>X (nierównoważne)</b> → <b>OK (równoważne)</b>.
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Dolny trójkąt (tablica równoważności)</h2>
+        <div style="overflow:auto;">
+          <table id="triTable" class="tri-table"></table>
+        </div>
+      </div>
+
+      <div class="card" id="resultCard" style="display:none;">
+        <h2>Wynik redukcji: klasy równoważności i skrócona tablica</h2>
+        <div id="classesBox" style="margin-bottom:10px;font-family:monospace;"></div>
+        <table id="reducedTable"></table>
+      </div>
+    </div>
+  </div>
+
+<script>
+const EXAMPLES = {
+  zestaw_2_2: {
+    name: "1. Zestaw startowy — Zadanie 2.2 (Moore, 6 stanów → 3)",
+    type: "Moore",
+    inputs: ["0", "1"],
+    states: ["A", "B", "C", "D", "E", "F"],
+    trans: {
+      A: { "0": "B", "1": "C" },
+      B: { "0": "D", "1": "E" },
+      C: { "0": "F", "1": "A" },
+      D: { "0": "B", "1": "C" },
+      E: { "0": "F", "1": "A" },
+      F: { "0": "D", "1": "E" }
+    },
+    out: { A: "0", B: "1", C: "0", D: "0", E: "1", F: "1" },
+    note: "Klasyczny przykład z 2. przebiegiem propagacji X (pary EB i FE)."
+  },
+  wyklad_cw_p6: {
+    name: "2. Ćwiczenia automaty.pdf s. 27 — Przykład 6 (Moore, 5 stanów → 2)",
+    type: "Moore",
+    inputs: ["0", "1"],
+    states: ["A", "B", "C", "D", "E"],
+    trans: {
+      A: { "0": "E", "1": "B" },
+      B: { "0": "D", "1": "C" },
+      C: { "0": "E", "1": "B" },
+      D: { "0": "D", "1": "B" },
+      E: { "0": "E", "1": "B" }
+    },
+    out: { A: "0", B: "1", C: "1", D: "0", E: "0" },
+    note: "Z 5 stanów zostają tylko 2 klasy (ADE i BC) — układ okazał się przerzutnikiem D!"
+  },
+  wyklad_sub3_mealy: {
+    name: "3. Ćwiczenia automaty.pdf s. 34 — Odejmowanie 3 w UZ (Mealy, 5 → 4)",
+    type: "Mealy",
+    inputs: ["0", "1"],
+    states: ["A", "B", "C", "D", "E"],
+    trans: {
+      A: { "0": { next: "B", out: "1" }, "1": { next: "D", out: "0" } },
+      B: { "0": { next: "C", out: "0" }, "1": { next: "C", out: "1" } },
+      C: { "0": { next: "C", out: "1" }, "1": { next: "E", out: "0" } },
+      D: { "0": { next: "C", out: "1" }, "1": { next: "E", out: "0" } },
+      E: { "0": { next: "E", out: "0" }, "1": { next: "E", out: "1" } }
+    },
+    note: "Automat Mealy'ego — w przebiegu 1 porównuj wyjścia dla każdego WE osobno! Stany C i D są równoważne."
+  },
+  wyklad_ptcw4_7st: {
+    name: "4. Wykład PTCW4_26.pdf s. 18–21 — Wielowejściowy (Moore, 7 stanów)",
+    type: "Moore",
+    inputs: ["00", "01", "11", "10"],
+    states: ["1", "2", "3", "4", "5", "6", "7"],
+    trans: {
+      "1": { "00": "5", "01": "3", "11": "2", "10": "1" },
+      "2": { "00": "5", "01": "3", "11": "1", "10": "4" },
+      "3": { "00": "3", "01": "4", "11": "4", "10": "5" },
+      "4": { "00": "5", "01": "3", "11": "2", "10": "2" },
+      "5": { "00": "6", "01": "7", "11": "1", "10": "1" },
+      "6": { "00": "3", "01": "3", "11": "1", "10": "7" },
+      "7": { "00": "7", "01": "1", "11": "1", "10": "5" }
+    },
+    out: { "1": "0", "2": "0", "3": "1", "4": "0", "5": "0", "6": "0", "7": "1" },
+    note: "Trudny przykład z wykładu (2 wejścia = 4 pary w kratce, 3 przebiegi propagacji X!)."
+  }
+};
+
+let currentKey = "zestaw_2_2";
+let userMarks = {}; // key "r|c" -> "" | "X" | "OK"
+let revealPass = 0; // 0 = practice mode, >=1 = reveal up to pass N
+let checkFeedback = null;
+let solution = null;
+
+const exSelect = document.getElementById("exSelect");
+const exMeta = document.getElementById("exMeta");
+const transTable = document.getElementById("transTable");
+const triTable = document.getElementById("triTable");
+const showDepsEl = document.getElementById("showDeps");
+const statusBox = document.getElementById("statusBox");
+const resultCard = document.getElementById("resultCard");
+const classesBox = document.getElementById("classesBox");
+const reducedTable = document.getElementById("reducedTable");
+
+for (const [k, v] of Object.entries(EXAMPLES)) {
+  const opt = document.createElement("option");
+  opt.value = k; opt.textContent = v.name;
+  exSelect.appendChild(opt);
+}
+
+function pairKey(ex, a, b) {
+  const ia = ex.states.indexOf(a), ib = ex.states.indexOf(b);
+  return ia > ib ? `${a}|${b}` : `${b}|${a}`;
+}
+
+function solveExample(ex) {
+  const S = ex.states;
+  const cells = {};
+  for (let r = 1; r < S.length; r++) {
+    for (let c = 0; c < r; c++) {
+      const sr = S[r], sc = S[c];
+      const key = `${sr}|${sc}`;
+      let diffOut = false;
+      if (ex.type === "Moore") {
+        diffOut = ex.out[sr] !== ex.out[sc];
+      } else {
+        for (const inp of ex.inputs) {
+          if (ex.trans[sr][inp].out !== ex.trans[sc][inp].out) { diffOut = true; break; }
+        }
+      }
+      const deps = [];
+      const depKeys = new Set();
+      if (!diffOut) {
+        for (const inp of ex.inputs) {
+          const nr = ex.type === "Moore" ? ex.trans[sr][inp] : ex.trans[sr][inp].next;
+          const nc = ex.type === "Moore" ? ex.trans[sc][inp] : ex.trans[sc][inp].next;
+          if (nr === nc) continue;
+          const pk = pairKey(ex, nr, nc);
+          if (pk === key || depKeys.has(pk)) continue;
+          depKeys.add(pk);
+          deps.push({ pk, label: `${pk.split("|")[1]}${pk.split("|")[0]}` });
+        }
+      }
+      cells[key] = {
+        sr, sc, deps,
+        passX: diffOut ? 1 : 0,
+        cause: diffOut ? "różne wyjścia" : ""
+      };
+    }
+  }
+
+  let maxPass = 1;
+  let changed = true;
+  while (changed) {
+    changed = false;
+    const nextPass = maxPass + 1;
+    const toMark = [];
+    for (const [k, cell] of Object.entries(cells)) {
+      if (cell.passX !== 0) continue;
+      for (const d of cell.deps) {
+        if (cells[d.pk] && cells[d.pk].passX > 0 && cells[d.pk].passX <= maxPass) {
+          toMark.push({ k, cause: `przez ${d.label}` });
+          break;
+        }
+      }
+    }
+    if (toMark.length > 0) {
+      for (const m of toMark) {
+        cells[m.k].passX = nextPass;
+        cells[m.k].cause = m.cause;
+      }
+      maxPass = nextPass;
+      changed = true;
+    }
+  }
+
+  // Union-Find for equivalence classes
+  const parent = {};
+  for (const s of S) parent[s] = s;
+  const find = x => parent[x] === x ? x : (parent[x] = find(parent[x]));
+  const unite = (a, b) => {
+    const ra = find(a), rb = find(b);
+    if (ra !== rb) {
+      if (S.indexOf(ra) < S.indexOf(rb)) parent[rb] = ra;
+      else parent[ra] = rb;
+    }
+  };
+  for (const cell of Object.values(cells)) {
+    if (cell.passX === 0) unite(cell.sr, cell.sc);
+  }
+  const groups = {};
+  for (const s of S) {
+    const r = find(s);
+    if (!groups[r]) groups[r] = [];
+    groups[r].push(s);
+  }
+  const classes = Object.values(groups).map(arr => ({
+    name: arr.length > 1 && arr[0].length === 1 ? arr.join("") : arr.join(","),
+    members: arr
+  }));
+  return { cells, maxPass, classes };
+}
+
+function renderTransTable(ex) {
+  let html = `<thead><tr><th>Stan</th>`;
+  for (const inp of ex.inputs) html += `<th>WE=${inp}</th>`;
+  if (ex.type === "Moore") html += `<th>WY</th>`;
+  html += `</tr></thead><tbody>`;
+  for (const s of ex.states) {
+    html += `<tr><td><b>${s}</b></td>`;
+    for (const inp of ex.inputs) {
+      const cell = ex.type === "Moore" ? ex.trans[s][inp] : `${ex.trans[s][inp].next}/${ex.trans[s][inp].out}`;
+      html += `<td>${cell}</td>`;
+    }
+    if (ex.type === "Moore") html += `<td><b>${ex.out[s]}</b></td>`;
+    html += `</tr>`;
+  }
+  html += `</tbody>`;
+  transTable.innerHTML = html;
+}
+
+function renderTriTable() {
+  const ex = EXAMPLES[currentKey];
+  const S = ex.states;
+  const showDeps = showDepsEl.checked;
+  let html = "<tbody>";
+  for (let r = 1; r < S.length; r++) {
+    html += `<tr><td class="tri-hdr">${S[r]}</td>`;
+    for (let c = 0; c < r; c++) {
+      const key = `${S[r]}|${S[c]}`;
+      const sol = solution.cells[key];
+      let cls = "tri-cell";
+      let content = "";
+
+      if (revealPass > 0) {
+        if (sol.passX > 0 && sol.passX <= revealPass) {
+          cls += sol.passX === 1 ? " marked-x" : (sol.passX === 2 ? " marked-x2" : " marked-x3");
+          content = `<span class="badge">X${sol.passX}</span><span class="cause">${sol.cause}</span>`;
+        } else if (revealPass > solution.maxPass && sol.passX === 0) {
+          cls += " marked-eq";
+          content = `<span class="badge">OK</span><span class="deps">${sol.deps.map(d => d.label).join(", ") || "brak par"}</span>`;
+        } else {
+          content = `<span class="deps">${sol.deps.map(d => d.label).join(", ") || "OK"}</span>`;
+        }
+      } else {
+        const mark = userMarks[key] || "";
+        if (mark === "X") {
+          cls += " marked-x";
+          content = `<span class="badge">X</span>`;
+        } else if (mark === "OK") {
+          cls += " marked-eq";
+          content = `<span class="badge">OK</span>`;
+        }
+        if (showDeps) {
+          content += `<span class="deps">${sol.deps.map(d => d.label).join(", ") || (sol.passX === 1 ? "różne WY" : "brak par")}</span>`;
+        }
+        if (checkFeedback && checkFeedback[key]) {
+          cls += checkFeedback[key] === "ok" ? " err-ok" : " err-wrong";
+        }
+      }
+      html += `<td class="${cls}" data-key="${key}">${content}</td>`;
+    }
+    html += "</tr>";
+  }
+  html += `<tr><td class="tri-empty"></td>`;
+  for (let c = 0; c < S.length - 1; c++) html += `<td class="tri-hdr">${S[c]}</td>`;
+  html += "</tr></tbody>";
+  triTable.innerHTML = html;
+
+  triTable.querySelectorAll(".tri-cell").forEach(td => {
+    td.addEventListener("click", () => {
+      if (revealPass > 0) return;
+      const k = td.dataset.key;
+      const cur = userMarks[k] || "";
+      userMarks[k] = cur === "" ? "X" : (cur === "X" ? "OK" : "");
+      checkFeedback = null;
+      renderTriTable();
+    });
+  });
+}
+
+function renderReducedResult() {
+  const ex = EXAMPLES[currentKey];
+  resultCard.style.display = "block";
+  const clsMap = {};
+  for (const cl of solution.classes) {
+    for (const m of cl.members) clsMap[m] = cl.name;
+  }
+  classesBox.innerHTML = `<b>Liczba stanów po redukcji:</b> ${solution.classes.length} (z ${ex.states.length}) &nbsp;|&nbsp; <b>Klasy:</b> ${solution.classes.map(c => `{${c.members.join(",")}}`).join(", ")}`;
+
+  let html = `<thead><tr><th>Klasa</th>`;
+  for (const inp of ex.inputs) html += `<th>WE=${inp}</th>`;
+  if (ex.type === "Moore") html += `<th>WY</th>`;
+  html += `</tr></thead><tbody>`;
+  for (const cl of solution.classes) {
+    const rep = cl.members[0];
+    html += `<tr><td><b>${cl.name}</b></td>`;
+    for (const inp of ex.inputs) {
+      const val = ex.type === "Moore"
+        ? clsMap[ex.trans[rep][inp]]
+        : `${clsMap[ex.trans[rep][inp].next]}/${ex.trans[rep][inp].out}`;
+      html += `<td>${val}</td>`;
+    }
+    if (ex.type === "Moore") html += `<td><b>${ex.out[rep]}</b></td>`;
+    html += `</tr>`;
+  }
+  html += `</tbody>`;
+  reducedTable.innerHTML = html;
+}
+
+function loadExample(key) {
+  currentKey = key;
+  const ex = EXAMPLES[key];
+  solution = solveExample(ex);
+  userMarks = {};
+  revealPass = 0;
+  checkFeedback = null;
+  resultCard.style.display = "none";
+  exMeta.textContent = `Automat ${ex.type === "Moore" ? "Moore'a" : "Mealy'ego"} | ${ex.note}`;
+  statusBox.innerHTML = `Klikaj kratki w trójkącie (<b>puste → X → OK</b>), a potem kliknij <b>Sprawdź</b>, lub użyj <b>Pokaż kolejny przebieg</b>.`;
+  renderTransTable(ex);
+  renderTriTable();
+}
+
+document.getElementById("checkBtn").addEventListener("click", () => {
+  revealPass = 0;
+  checkFeedback = {};
+  let missedX = 0, falseX = 0, total = 0;
+  for (const [k, sol] of Object.entries(solution.cells)) {
+    total++;
+    const mark = userMarks[k] || "";
+    const shouldBeX = sol.passX > 0;
+    if (shouldBeX && mark !== "X") {
+      checkFeedback[k] = "wrong"; missedX++;
+    } else if (!shouldBeX && mark === "X") {
+      checkFeedback[k] = "wrong"; falseX++;
+    } else {
+      checkFeedback[k] = "ok";
+    }
+  }
+  renderTriTable();
+  if (missedX === 0 && falseX === 0) {
+    statusBox.innerHTML = `<span class="ok">Perfekcyjnie! Wszystkie ${total} par sklasyfikowane bezbłędnie.</span>`;
+    renderReducedResult();
+  } else {
+    statusBox.innerHTML = `<span class="bad">Błędy w zaznaczeniach:</span> pominięte <b>X</b>: <b>${missedX}</b> (często 2./3. przebieg propagacji!), błędnie skreślone pary równoważne: <b>${falseX}</b>. Czerwona ramka pokazuje kratki do poprawy.`;
+  }
+});
+
+document.getElementById("nextPassBtn").addEventListener("click", () => {
+  checkFeedback = null;
+  revealPass++;
+  if (revealPass <= solution.maxPass) {
+    const cnt = Object.values(solution.cells).filter(c => c.passX === revealPass).length;
+    statusBox.innerHTML = `<span class="info">Przebieg ${revealPass}/${solution.maxPass}:</span> wykreślono <b>${cnt}</b> par(y) jako <b>X${revealPass}</b> (${revealPass === 1 ? "różne wyjścia" : "propagacja z poprzedniego przebiegu"}). Kliknij ponownie, aby przejść dalej.`;
+  } else {
+    revealPass = solution.maxPass + 1;
+    statusBox.innerHTML = `<span class="ok">Koniec (brak nowych X)!</span> Wszystkie pozostałe kratki (zielone <b>OK</b>) tworzą klasy równoważności poniżej.`;
+    renderReducedResult();
+  }
+  renderTriTable();
+});
+
+document.getElementById("solveAllBtn").addEventListener("click", () => {
+  checkFeedback = null;
+  revealPass = solution.maxPass + 1;
+  statusBox.innerHTML = `<span class="ok">Pełne rozwiązanie (${solution.maxPass} przebiegi wykreślania X):</span> sprawdź klasy równoważności i skróconą tablicę poniżej.`;
+  renderTriTable();
+  renderReducedResult();
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => loadExample(currentKey));
+exSelect.addEventListener("change", () => loadExample(exSelect.value));
+showDepsEl.addEventListener("change", renderTriTable);
+
+loadExample(currentKey);
+</script>
+</body>
+</html>

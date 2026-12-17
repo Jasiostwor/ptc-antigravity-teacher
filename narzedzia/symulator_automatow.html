@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Symulator Automatów PTC cz. 2</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --active: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.5;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; color: var(--accent); }
+    .sub { color: var(--muted); margin-bottom: 18px; font-size: 0.92rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      color: #e2e8f0;
+    }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+    select, input[type="text"] {
+      width: 100%; padding: 8px 10px;
+      background: #0f172a; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      font-family: monospace; font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+    .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    button {
+      padding: 8px 14px; border: none; border-radius: 8px;
+      font-weight: 600; cursor: pointer; font-size: 0.9rem;
+      transition: opacity .15s;
+    }
+    button:hover { opacity: 0.88; }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-green { background: var(--active); color: #052e16; }
+    .btn-muted { background: #334155; color: var(--text); }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700;
+      background: #0ea5e933; color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .desc { font-size: 0.88rem; color: #cbd5e1; margin: 0 0 10px; }
+    .io-box {
+      background: #0f172a; border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px; font-family: monospace;
+      font-size: 0.92rem; margin-top: 8px;
+    }
+    .io-box div { margin: 4px 0; }
+    .highlight { color: var(--active); font-weight: 700; }
+    .warn { color: var(--warn); font-weight: 700; }
+    svg { width: 100%; height: 300px; background: #0b1220; border-radius: 10px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; font-family: monospace; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: center; }
+    th { background: #0f172a; color: var(--accent); }
+    tr.active-row { background: #22c55e22; outline: 1px solid var(--active); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 1100px) { .two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1>Symulator Automatów Synchronicznych (PTC cz. 2)</h1>
+  <div class="sub">Wszystkie kluczowe przykłady z wykładu <code>automaty.pdf</code> — krok po kroku z grafem SVG i podglądem zawartości ROM.</div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Konfiguracja</h2>
+        <label for="fsmSelect">Wybierz automat:</label>
+        <select id="fsmSelect"></select>
+        <div id="fsmBadge" class="pill"></div>
+        <p id="fsmDesc" class="desc"></p>
+
+        <label for="bitInput">Ciąg wejściowy (kolejność podawania bitów w czasie):</label>
+        <input id="bitInput" type="text" value="000011" placeholder="np. 000011" />
+        <div style="font-size:0.8rem;color:var(--muted);margin-top:-8px;margin-bottom:12px;" id="inputHint"></div>
+
+        <div class="btns">
+          <button class="btn-primary" id="stepBtn">Następny takt CLK &rarr;</button>
+          <button class="btn-green" id="runAllBtn">Wykonaj całość</button>
+          <button class="btn-muted" id="resetBtn">Reset</button>
+        </div>
+
+        <div class="io-box">
+          <div>Takt: <span id="stepIdx" class="highlight">0</span></div>
+          <div>Stan bieżący: <span id="currState" class="highlight">-</span></div>
+          <div>Następny bit WE: <span id="nextBit" class="warn">-</span></div>
+          <div>Wyjścia (w kolejności taktów): <span id="outStream" class="highlight">-</span></div>
+          <div id="decSummary" style="margin-top:6px;color:var(--accent);"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Pamięć ROM (podgląd na żywo)</h2>
+        <div style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;" id="romInfo"></div>
+        <div id="mooreRomToggle" style="display:none;margin-bottom:8px;">
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:#cbd5e1;font-size:0.82rem;">
+            <input type="checkbox" id="mooreSingleRom" />
+            Wariant 2 (slajd 39): 1 ROM + rejestr wyjścia [Stan+, WY(Stan+)]
+          </label>
+        </div>
+        <div style="max-height:260px;overflow:auto;">
+          <table id="romTable"></table>
+          <table id="rom2Table" style="margin-top:10px;display:none;"></table>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Graf przejść (podświetlony stan bieżący i ostatnie przejście)</h2>
+        <svg id="graphSvg" viewBox="0 0 680 300"></svg>
+      </div>
+
+      <div class="card">
+        <h2>Historia taktów zegara</h2>
+        <div style="max-height:250px;overflow:auto;">
+          <table id="histTable">
+            <thead>
+              <tr><th>Takt</th><th>Stan przed</th><th>WE</th><th>WY</th><th>Stan po CLK</th><th>Komentarz</th></tr>
+            </thead>
+            <tbody id="histBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const FSMS = {
+  nkb_u2_mealy: {
+    name: "1. Zamiana NKB -> U2 (Mealy, 2 stany)",
+    type: "Mealy",
+    lsbFirst: true,
+    inEncoding: "NKB",
+    outEncoding: "U2",
+    defaultInput: "000011",
+    hint: "Podaj bity od LSB! Domyślnie '000011' = 110000₂ (48 w NKB) -> wynik: 010000₂ (w U2 na 6 bitach: -48 mod 64 = +16; dla 001100 [12] -> 110100 [-12 w U2]).",
+    desc: "Przepisuje zera i pierwszą jedynkę, wszystkie kolejne bity neguje.",
+    start: "A",
+    states: {
+      A: { x: 180, y: 150, code: "0", label: "A (brak 1)" },
+      B: { x: 480, y: 150, code: "1", label: "B (była 1)" }
+    },
+    transitions: {
+      A: { "0": { next: "A", out: "0", note: "przepisuje 0" }, "1": { next: "B", out: "1", note: "pierwsza 1 -> przejście do B" } },
+      B: { "0": { next: "B", out: "1", note: "neguje 0 -> 1" }, "1": { next: "B", out: "0", note: "neguje 1 -> 0" } }
+    }
+  },
+  nkb_u2_moore: {
+    name: "2. Zamiana NKB -> U2 (Moore, 3 stany)",
+    type: "Moore",
+    lsbFirst: true,
+    inEncoding: "NKB",
+    outEncoding: "U2",
+    defaultInput: "010",
+    hint: "Podaj bity od LSB! Domyślnie '010' (jak na slajdzie 6) -> wyjścia po taktach: 0,1,1.",
+    desc: "Wyjście zależy wyłącznie od stanu (zapisane w kółku). Odpowiedź na bit pojawia się po zboczu CLK.",
+    start: "A",
+    states: {
+      A: { x: 130, y: 150, code: "00", out: "0", label: "A/0" },
+      B: { x: 340, y: 150, code: "01", out: "1", label: "B/1" },
+      C: { x: 550, y: 150, code: "11", out: "0", label: "C/0" }
+    },
+    transitions: {
+      A: { "0": { next: "A", note: "nadal brak 1" }, "1": { next: "B", note: "pierwsza 1 -> WY=1" } },
+      B: { "0": { next: "B", note: "neguje 0 -> WY=1" }, "1": { next: "C", note: "neguje 1 -> WY=0" } },
+      C: { "0": { next: "B", note: "neguje 0 -> WY=1" }, "1": { next: "C", note: "neguje 1 -> WY=0" } }
+    }
+  },
+  add1_mealy: {
+    name: "3. Dodaj 1: A -> A+1 (Mealy, 2 stany po redukcji)",
+    type: "Mealy",
+    lsbFirst: true,
+    inEncoding: "NKB",
+    outEncoding: "NKB",
+    defaultInput: "11010",
+    hint: "Podaj od LSB! Domyślnie '11010' = 01011₂ (11) -> wynik: 01100₂ (12).",
+    desc: "Stan C oznacza '+1' (start oraz aktywne przeniesienie). Stan B oznacza kopiowanie bez zmian.",
+    start: "C",
+    states: {
+      C: { x: 190, y: 150, code: "0", label: "C (+1)" },
+      B: { x: 480, y: 150, code: "1", label: "B (kopiuj)" }
+    },
+    transitions: {
+      C: { "0": { next: "B", out: "1", note: "0+1=1, koniec przeniesienia" }, "1": { next: "C", out: "0", note: "1+1=0, przeniesienie=1" } },
+      B: { "0": { next: "B", out: "0", note: "przepisuje 0" }, "1": { next: "B", out: "1", note: "przepisuje 1" } }
+    }
+  },
+  sub1_mealy: {
+    name: "4. Odejmij 1 w UZ: A -> A-1 (Mealy, 2 stany)",
+    type: "Mealy",
+    lsbFirst: true,
+    inEncoding: "UZ",
+    outEncoding: "UZ",
+    defaultInput: "0010",
+    hint: "Podaj od LSB! Domyślnie '0010' = 0100₂ (4) -> wynik: 0011₂ (3).",
+    desc: "Dodawanie -1 (same jedynki) do każdego bitu. Stan AB: dodaj 1 (c=0). Stan C: c=1 (+2 -> przepisuj).",
+    start: "AB",
+    states: {
+      AB: { x: 190, y: 150, code: "0", label: "AB (+1)" },
+      C:  { x: 480, y: 150, code: "1", label: "C (c=1)" }
+    },
+    transitions: {
+      AB: { "0": { next: "AB", out: "1", note: "0+1=1, c=0" }, "1": { next: "C", out: "0", note: "1+1=0, c=1" } },
+      C:  { "0": { next: "C", out: "0", note: "0+1+1=0, c=1" }, "1": { next: "C", out: "1", note: "1+1+1=1, c=1" } }
+    }
+  },
+  mul3_mealy: {
+    name: "5. Mnożenie x3: A -> 3*A (Mealy, 3 stany)",
+    type: "Mealy",
+    lsbFirst: true,
+    inEncoding: "NKB",
+    outEncoding: "NKB",
+    defaultInput: "11100",
+    hint: "Podaj od LSB (dopisz zera na końcu na przeniesienie)! '11100' = 00111₂ (7) -> wynik: 10101₂ (21).",
+    desc: "Stan pamięta przeniesienie c = 0 (AB), c = 1 (C) lub c = 2 (D). Liczy S = 3*WE + c.",
+    start: "AB",
+    states: {
+      AB: { x: 130, y: 155, code: "00", label: "AB (c=0)" },
+      C:  { x: 340, y: 155, code: "01", label: "C (c=1)" },
+      D:  { x: 550, y: 155, code: "10", label: "D (c=2)" }
+    },
+    transitions: {
+      AB: { "0": { next: "AB", out: "0", note: "3*0+0=0 -> wy=0, c=0" }, "1": { next: "C", out: "1", note: "3*1+0=3 -> wy=1, c=1" } },
+      C:  { "0": { next: "AB", out: "1", note: "3*0+1=1 -> wy=1, c=0" }, "1": { next: "D", out: "0", note: "3*1+1=4 -> wy=0, c=2" } },
+      D:  { "0": { next: "C",  out: "0", note: "3*0+2=2 -> wy=0, c=1" }, "1": { next: "D", out: "1", note: "3*1+2=5 -> wy=1, c=2" } }
+    }
+  },
+  sub3_mealy: {
+    name: "6. Odejmij 3 w UZ: A -> A-3 (Mealy, 4 stany po redukcji)",
+    type: "Mealy",
+    lsbFirst: true,
+    inEncoding: "UZ",
+    outEncoding: "UZ",
+    defaultInput: "00010",
+    hint: "Podaj od LSB! Domyślnie '00010' = 01000₂ (8) -> wynik: 00101₂ (5). Sprawdź też '11000' (3 -> 0)!",
+    desc: "Dodaje -3 = ...1111101(UZ). Po redukcji stany C i D złączono w CD.",
+    start: "A",
+    states: {
+      A:  { x: 100, y: 150, code: "00", label: "A (bit 0)" },
+      B:  { x: 280, y: 80,  code: "01", label: "B (bit 1,c=0)" },
+      CD: { x: 470, y: 90,  code: "10", label: "CD (+1)" },
+      E:  { x: 470, y: 225, code: "11", label: "E (kopiuj)" }
+    },
+    transitions: {
+      A:  { "0": { next: "B",  out: "1", note: "bit0: 0+1=1, c=0" }, "1": { next: "CD", out: "0", note: "bit0: 1+1=0, c=1" } },
+      B:  { "0": { next: "CD", out: "0", note: "bit1: 0+0=0, c=0" }, "1": { next: "CD", out: "1", note: "bit1: 1+0=1, c=0" } },
+      CD: { "0": { next: "CD", out: "1", note: "0+1=1, c=0" },       "1": { next: "E",  out: "0", note: "1+1=0, c=1" } },
+      E:  { "0": { next: "E",  out: "0", note: "c=1 -> kopiuj 0" },  "1": { next: "E",  out: "1", note: "c=1 -> kopiuj 1" } }
+    }
+  },
+  seq110_moore: {
+    name: "7. Detektor ciągu 110 z nakładaniem (Moore, 4 stany)",
+    type: "Moore",
+    lsbFirst: false,
+    defaultInput: "01101110",
+    hint: "Ciąg bitów czytany od lewej do prawej. Jedynka na wyjściu pojawia się po wykryciu '110'.",
+    desc: "Przykład z wykładu: S1 (nic), S2 (1), S3 (11), S4/1 (wykryto 110).",
+    start: "S1",
+    states: {
+      S1: { x: 100, y: 150, code: "00", out: "0", label: "S1/0" },
+      S2: { x: 265, y: 150, code: "01", out: "0", label: "S2/0" },
+      S3: { x: 430, y: 150, code: "10", out: "0", label: "S3/0" },
+      S4: { x: 590, y: 150, code: "11", out: "1", label: "S4/1" }
+    },
+    transitions: {
+      S1: { "0": { next: "S1", note: "brak dopasowania" }, "1": { next: "S2", note: "mamy '1'" } },
+      S2: { "0": { next: "S1", note: "przerwane" },        "1": { next: "S3", note: "mamy '11'" } },
+      S3: { "0": { next: "S4", note: "WYKRYTO 110!" },     "1": { next: "S3", note: "nadal '11'" } },
+      S4: { "0": { next: "S1", note: "powrót na start" },  "1": { next: "S2", note: "nowe '1'" } }
+    }
+  }
+};
+
+let currentKey = "nkb_u2_mealy";
+let state = "";
+let step = 0;
+let outputs = [];
+let lastEdge = null;
+
+const fsmSelect = document.getElementById("fsmSelect");
+const bitInput = document.getElementById("bitInput");
+const fsmBadge = document.getElementById("fsmBadge");
+const fsmDesc = document.getElementById("fsmDesc");
+const inputHint = document.getElementById("inputHint");
+const stepIdxEl = document.getElementById("stepIdx");
+const currStateEl = document.getElementById("currState");
+const nextBitEl = document.getElementById("nextBit");
+const outStreamEl = document.getElementById("outStream");
+const decSummaryEl = document.getElementById("decSummary");
+const graphSvg = document.getElementById("graphSvg");
+const histBody = document.getElementById("histBody");
+const romTable = document.getElementById("romTable");
+const rom2Table = document.getElementById("rom2Table");
+const romInfo = document.getElementById("romInfo");
+const mooreRomToggle = document.getElementById("mooreRomToggle");
+const mooreSingleRom = document.getElementById("mooreSingleRom");
+
+for (const [k, v] of Object.entries(FSMS)) {
+  const opt = document.createElement("option");
+  opt.value = k; opt.textContent = v.name;
+  fsmSelect.appendChild(opt);
+}
+
+function cleanBits() {
+  return (bitInput.value || "").replace(/[^01]/g, "");
+}
+
+function resetSim() {
+  const fsm = FSMS[currentKey];
+  state = fsm.start;
+  step = 0;
+  outputs = [];
+  lastEdge = null;
+  histBody.innerHTML = "";
+  renderAll();
+}
+
+function doStep() {
+  const fsm = FSMS[currentKey];
+  const bits = cleanBits();
+  if (step >= bits.length) return false;
+  const b = bits[step];
+  const prev = state;
+  const tr = fsm.transitions[prev][b];
+  state = tr.next;
+  const out = fsm.type === "Mealy" ? tr.out : fsm.states[state].out;
+  outputs.push(out);
+  lastEdge = { from: prev, to: state, bit: b };
+  step++;
+
+  const row = document.createElement("tr");
+  row.innerHTML = `<td>${step}</td><td>${prev}</td><td>${b}</td><td class="highlight">${out}</td><td>${state}</td><td style="text-align:left;font-family:sans-serif;">${tr.note}</td>`;
+  histBody.appendChild(row);
+  renderAll();
+  return true;
+}
+
+function decodeSignedU2(binStr) {
+  const n = binStr.length;
+  const u = parseInt(binStr, 2);
+  if (n === 0) return 0;
+  return binStr[0] === "1" ? u - (1 << n) : u;
+}
+
+function renderROM() {
+  const fsm = FSMS[currentKey];
+  const stateKeys = Object.keys(fsm.states);
+  const kBits = fsm.states[stateKeys[0]].code.length;
+  const la = kBits + 1;
+  const bits = cleanBits();
+  const nextB = step < bits.length ? bits[step] : null;
+  const activeAddr = nextB !== null ? fsm.states[state].code + nextB : null;
+
+  if (fsm.type === "Mealy") {
+    mooreRomToggle.style.display = "none";
+    rom2Table.style.display = "none";
+    const ld = kBits + 1;
+    romInfo.textContent = `1 ROM (Mealy): ${la} linie adresowe (${1<<la} słów) × ${ld} linie danych [Stan+, WY]`;
+    let html = `<thead><tr><th>Adres (Stan, WE)</th><th>Stan</th><th>WE</th><th>Dane: Stan+</th><th>WY</th></tr></thead><tbody>`;
+    for (const sk of stateKeys) {
+      for (const b of ["0", "1"]) {
+        const tr = fsm.transitions[sk][b];
+        const addr = fsm.states[sk].code + b;
+        const nextCode = fsm.states[tr.next].code;
+        const cls = addr === activeAddr ? ' class="active-row"' : '';
+        html += `<tr${cls}><td>${fsm.states[sk].code} ${b}</td><td>${sk}</td><td>${b}</td><td>${nextCode} (${tr.next})</td><td>${tr.out}</td></tr>`;
+      }
+    }
+    html += `</tbody>`;
+    romTable.innerHTML = html;
+    return;
+  }
+
+  mooreRomToggle.style.display = "block";
+  if (mooreSingleRom.checked) {
+    rom2Table.style.display = "none";
+    romInfo.textContent = `Wariant 2 (1 ROM + rejestr na wyjściu, slajd 39): ${la} linie adr. (${1<<la} słów) × ${kBits + 1} bity [Stan+, WY(Stan+)]`;
+    let html = `<thead><tr><th>Adres (Stan, WE)</th><th>Stan</th><th>WE</th><th>Stan+</th><th>WY(Stan+) → Rej.</th></tr></thead><tbody>`;
+    for (const sk of stateKeys) {
+      for (const b of ["0", "1"]) {
+        const tr = fsm.transitions[sk][b];
+        const addr = fsm.states[sk].code + b;
+        const nextCode = fsm.states[tr.next].code;
+        const nextOut = fsm.states[tr.next].out;
+        const cls = addr === activeAddr ? ' class="active-row"' : '';
+        html += `<tr${cls}><td>${fsm.states[sk].code} ${b}</td><td>${sk}</td><td>${b}</td><td>${nextCode} (${tr.next})</td><td>${nextOut}</td></tr>`;
+      }
+    }
+    html += `</tbody>`;
+    romTable.innerHTML = html;
+  } else {
+    romInfo.textContent = `Wariant 1 (2 ROM-y, slajd 38) — ROM1: ${la} linie adr. × ${kBits} bity [Stan+]; ROM2: ${kBits} linie adr. × 1 bit [WY]`;
+    let html1 = `<thead><tr><th colspan="4">ROM1 — Funkcje przejść</th></tr><tr><th>Adres (Stan, WE)</th><th>Stan</th><th>WE</th><th>Dane: Stan+</th></tr></thead><tbody>`;
+    for (const sk of stateKeys) {
+      for (const b of ["0", "1"]) {
+        const tr = fsm.transitions[sk][b];
+        const addr = fsm.states[sk].code + b;
+        const nextCode = fsm.states[tr.next].code;
+        const cls = addr === activeAddr ? ' class="active-row"' : '';
+        html1 += `<tr${cls}><td>${fsm.states[sk].code} ${b}</td><td>${sk}</td><td>${b}</td><td>${nextCode} (${tr.next})</td></tr>`;
+      }
+    }
+    html1 += `</tbody>`;
+    romTable.innerHTML = html1;
+
+    let html2 = `<thead><tr><th colspan="3">ROM2 — Funkcje wyjść (tylko Stan bieżący!)</th></tr><tr><th>Adres (Stan)</th><th>Stan</th><th>Dane: WY</th></tr></thead><tbody>`;
+    for (const sk of stateKeys) {
+      const cls = sk === state ? ' class="active-row"' : '';
+      html2 += `<tr${cls}><td>${fsm.states[sk].code}</td><td>${sk}</td><td>${fsm.states[sk].out}</td></tr>`;
+    }
+    html2 += `</tbody>`;
+    rom2Table.innerHTML = html2;
+    rom2Table.style.display = "table";
+  }
+}
+
+function renderGraph() {
+  const fsm = FSMS[currentKey];
+  const ns = "http://www.w3.org/2000/svg";
+  graphSvg.innerHTML = `
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+      </marker>
+      <marker id="arrActive" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/>
+      </marker>
+    </defs>`;
+
+  // Group edges by (from, to)
+  const grouped = {};
+  for (const [from, map] of Object.entries(fsm.transitions)) {
+    for (const [b, tr] of Object.entries(map)) {
+      const id = `${from}->${tr.next}`;
+      if (!grouped[id]) grouped[id] = { from, to: tr.next, labels: [], active: false };
+      const lbl = fsm.type === "Mealy" ? `${b}/${tr.out}` : `${b}`;
+      grouped[id].labels.push(lbl);
+      if (lastEdge && lastEdge.from === from && lastEdge.to === tr.next && lastEdge.bit === b) {
+        grouped[id].active = true;
+      }
+    }
+  }
+
+  const R = 34;
+  for (const edge of Object.values(grouped)) {
+    const p1 = fsm.states[edge.from];
+    const p2 = fsm.states[edge.to];
+    const stroke = edge.active ? "#22c55e" : "#64748b";
+    const sw = edge.active ? 3 : 1.8;
+    const marker = edge.active ? "url(#arrActive)" : "url(#arr)";
+    const text = edge.labels.join(", ");
+
+    if (edge.from === edge.to) {
+      // Self loop
+      const dir = p1.y > 180 ? 1 : -1;
+      const path = document.createElementNS(ns, "path");
+      const d = `M ${p1.x - 14} ${p1.y + dir * R} C ${p1.x - 45} ${p1.y + dir * 92}, ${p1.x + 45} ${p1.y + dir * 92}, ${p1.x + 14} ${p1.y + dir * R}`;
+      path.setAttribute("d", d);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", stroke);
+      path.setAttribute("stroke-width", sw);
+      path.setAttribute("marker-end", marker);
+      graphSvg.appendChild(path);
+
+      const t = document.createElementNS(ns, "text");
+      t.setAttribute("x", p1.x);
+      t.setAttribute("y", p1.y + dir * 82);
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("fill", edge.active ? "#4ade80" : "#cbd5e1");
+      t.setAttribute("font-size", "13");
+      t.setAttribute("font-family", "monospace");
+      t.textContent = text;
+      graphSvg.appendChild(t);
+    } else {
+      const dx = p2.x - p1.x, dy = p2.y - p1.y;
+      const dist = Math.hypot(dx, dy);
+      const ux = dx / dist, uy = dy / dist;
+      const hasRev = Boolean(grouped[`${edge.to}->${edge.from}`]);
+      const bend = hasRev ? 38 : (dist > 300 ? -55 : 0);
+      const nx = -uy, ny = ux;
+      const mx = (p1.x + p2.x) / 2 + nx * bend;
+      const my = (p1.y + p2.y) / 2 + ny * bend;
+
+      const sx = p1.x + ux * R + nx * (bend ? 8 : 0);
+      const sy = p1.y + uy * R + ny * (bend ? 8 : 0);
+      const ex = p2.x - ux * (R + 3) + nx * (bend ? 8 : 0);
+      const ey = p2.y - uy * (R + 3) + ny * (bend ? 8 : 0);
+
+      const path = document.createElementNS(ns, "path");
+      path.setAttribute("d", `M ${sx} ${sy} Q ${mx} ${my} ${ex} ${ey}`);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", stroke);
+      path.setAttribute("stroke-width", sw);
+      path.setAttribute("marker-end", marker);
+      graphSvg.appendChild(path);
+
+      const t = document.createElementNS(ns, "text");
+      t.setAttribute("x", (sx + 2 * mx + ex) / 4);
+      t.setAttribute("y", (sy + 2 * my + ey) / 4 - 6);
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("fill", edge.active ? "#4ade80" : "#cbd5e1");
+      t.setAttribute("font-size", "13");
+      t.setAttribute("font-family", "monospace");
+      t.textContent = text;
+      graphSvg.appendChild(t);
+    }
+  }
+
+  // Draw start arrow
+  const st = fsm.states[fsm.start];
+  const sa = document.createElementNS(ns, "line");
+  sa.setAttribute("x1", st.x - 68); sa.setAttribute("y1", st.y + 42);
+  sa.setAttribute("x2", st.x - 28); sa.setAttribute("y2", st.y + 22);
+  sa.setAttribute("stroke", "#38bdf8"); sa.setAttribute("stroke-width", "2.2");
+  sa.setAttribute("marker-end", "url(#arr)");
+  graphSvg.appendChild(sa);
+
+  // Draw states
+  for (const [k, s] of Object.entries(fsm.states)) {
+    const active = k === state;
+    const c = document.createElementNS(ns, "circle");
+    c.setAttribute("cx", s.x); c.setAttribute("cy", s.y); c.setAttribute("r", R);
+    c.setAttribute("fill", active ? "#14532d" : "#1e293b");
+    c.setAttribute("stroke", active ? "#22c55e" : "#38bdf8");
+    c.setAttribute("stroke-width", active ? "3.5" : "2");
+    graphSvg.appendChild(c);
+
+    const t = document.createElementNS(ns, "text");
+    t.setAttribute("x", s.x); t.setAttribute("y", s.y + 4);
+    t.setAttribute("text-anchor", "middle");
+    t.setAttribute("fill", "#f8fafc");
+    t.setAttribute("font-size", "13");
+    t.setAttribute("font-weight", "700");
+    t.textContent = s.label;
+    graphSvg.appendChild(t);
+  }
+}
+
+function renderAll() {
+  const fsm = FSMS[currentKey];
+  const bits = cleanBits();
+  fsmBadge.textContent = `Automat ${fsm.type === "Mealy" ? "Mealy'ego" : "Moore'a"} | Stan startowy: ${fsm.start}`;
+  fsmDesc.textContent = fsm.desc;
+  inputHint.textContent = fsm.hint;
+  stepIdxEl.textContent = `${step} / ${bits.length}`;
+  currStateEl.textContent = `${fsm.states[state].label} [kod: ${fsm.states[state].code}]`;
+  nextBitEl.textContent = step < bits.length ? bits[step] : "koniec ciągu";
+  outStreamEl.textContent = outputs.length ? outputs.join("") : "(brak)";
+
+  if (fsm.lsbFirst && outputs.length > 0) {
+    const inPart = bits.slice(0, step).split("").reverse().join("");
+    const outPart = outputs.slice().reverse().join("");
+    const inEnc = fsm.inEncoding || "NKB";
+    const outEnc = fsm.outEncoding || "NKB";
+    const inLabel = (inEnc === "UZ" || inEnc === "U2")
+      ? `${decodeSignedU2(inPart)} w ${inEnc} / ${parseInt(inPart, 2)} NKB`
+      : `${parseInt(inPart, 2)} w NKB`;
+    const outLabel = (outEnc === "UZ" || outEnc === "U2")
+      ? `${decodeSignedU2(outPart)} w ${outEnc} / ${parseInt(outPart, 2)} NKB`
+      : `${parseInt(outPart, 2)} w NKB`;
+    decSummaryEl.textContent = `Zapis MSB->LSB: WE = ${inPart}₂ (${inLabel})  ==>  WY = ${outPart}₂ (${outLabel})`;
+  } else {
+    decSummaryEl.textContent = "";
+  }
+  renderGraph();
+  renderROM();
+}
+
+fsmSelect.addEventListener("change", () => {
+  currentKey = fsmSelect.value;
+  bitInput.value = FSMS[currentKey].defaultInput;
+  resetSim();
+});
+bitInput.addEventListener("input", resetSim);
+mooreSingleRom.addEventListener("change", renderROM);
+document.getElementById("stepBtn").addEventListener("click", doStep);
+document.getElementById("runAllBtn").addEventListener("click", () => {
+  while (doStep()) {}
+});
+document.getElementById("resetBtn").addEventListener("click", resetSim);
+
+bitInput.value = FSMS[currentKey].defaultInput;
+resetSim();
+</script>
+</body>
+</html>

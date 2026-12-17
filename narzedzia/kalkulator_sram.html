@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator i Wizualizator Pamięci SRAM — PTC cz. 2</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; color: var(--accent); }
+    .sub { color: var(--muted); margin-bottom: 18px; font-size: 0.92rem; }
+    .grid { display: grid; grid-template-columns: 350px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px; font-size: 1.05rem;
+      border-bottom: 1px solid var(--border); padding-bottom: 6px;
+    }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 4px; }
+    select, input[type="number"] {
+      width: 100%; padding: 8px 10px;
+      background: #0f172a; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      font-family: monospace; font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+    .stat-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .stat {
+      background: #0f172a; border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px;
+    }
+    .stat .k { font-size: 0.78rem; color: var(--muted); }
+    .stat .v { font-size: 1.15rem; font-weight: 700; color: var(--accent); font-family: monospace; }
+    .bit-bar {
+      display: flex; gap: 4px; flex-wrap: wrap; margin: 10px 0;
+      font-family: monospace;
+    }
+    .bit {
+      width: 34px; text-align: center; padding: 6px 2px;
+      border-radius: 6px; border: 1px solid var(--border);
+    }
+    .bit .idx { font-size: 0.68rem; color: var(--muted); display: block; }
+    .bit .val { font-size: 1.05rem; font-weight: 700; }
+    .bit.demux { background: #f59e0b22; border-color: var(--amber); color: #fcd34d; }
+    .bit.mod   { background: #38bdf822; border-color: var(--accent); color: #7dd3fc; }
+    .bit.clickable { cursor: pointer; transition: transform .1s; }
+    .bit.clickable:hover { transform: translateY(-2px); }
+    .custom-box {
+      background: #0b1220; border: 1px dashed var(--amber); border-radius: 8px;
+      padding: 10px; margin-bottom: 10px; font-size: 0.82rem; color: #cbd5e1;
+    }
+    .gcs-off { border-color: #ef4444 !important; background: #7f1d1d33 !important; }
+    .bank-row {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 10px; padding: 10px;
+      background: #0b1220; border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .bank-row.active {
+      border-color: var(--green);
+      background: #14532d44;
+      box-shadow: 0 0 0 1px var(--green);
+    }
+    .bank-label {
+      min-width: 145px; font-family: monospace; font-size: 0.85rem;
+    }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+    .chip {
+      padding: 8px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: #1e293b;
+      font-family: monospace; font-size: 0.82rem;
+    }
+    .bank-row.active .chip {
+      border-color: var(--green); background: #166534; color: #f0fdf4;
+    }
+    .legend { font-size: 0.82rem; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+    .warn-box { background: #7f1d1d55; border: 1px solid #ef4444; padding: 10px; border-radius: 8px; color: #fecaca; font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <h1>Kalkulator i Wizualizator Pamięci Statycznych SRAM</h1>
+  <div class="sub">Ćwicz dobór liczby modułów, linii adresowych oraz mapowanie adresów (standardowe vs. przeplot jak na slajdzie 19).</div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>1. Moduł składowy (pojedynczy układ)</h2>
+        <label for="modWords">Liczba słów w module:</label>
+        <select id="modWords">
+          <option value="64">64 słowa (6 linii adr.)</option>
+          <option value="128">128 słów (7 linii adr.)</option>
+          <option value="256" selected>256 słów (8 linii adr.)</option>
+          <option value="512">512 słów (9 linii adr.)</option>
+          <option value="1024">1 Ki = 1024 słowa (10 linii adr.)</option>
+          <option value="2048">2 Ki = 2048 słów (11 linii adr.)</option>
+        </select>
+
+        <label for="modWidth">Długość słowa modułu (bity):</label>
+        <select id="modWidth">
+          <option value="1">1 bit</option>
+          <option value="4" selected>4 bity</option>
+          <option value="8">8 bitów (1 bajt)</option>
+          <option value="16">16 bitów</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <h2>2. Pamięć docelowa</h2>
+        <label for="tgtWords">Liczba słów pamięci docelowej:</label>
+        <select id="tgtWords">
+          <option value="256">256 słów</option>
+          <option value="512">512 słów</option>
+          <option value="1024" selected>1 Ki = 1024 słowa</option>
+          <option value="2048">2 Ki = 2048 słów</option>
+          <option value="4096">4 Ki = 4096 słów</option>
+          <option value="8192">8 Ki = 8192 słowa</option>
+        </select>
+
+        <label for="tgtWidth">Długość słowa docelowego (bity):</label>
+        <select id="tgtWidth">
+          <option value="4">4 bity</option>
+          <option value="8" selected>8 bitów (1 bajt)</option>
+          <option value="16">16 bitów</option>
+          <option value="32">32 bity</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <h2>3. Testowanie adresu, przeplotu i GCS'</h2>
+        <label for="gcsSelect">Globalny wybór układu GCS' (aktywny zerem):</label>
+        <select id="gcsSelect">
+          <option value="0" selected>GCS' = 0 (pamięć AKTYWNA — demux steruje CS')</option>
+          <option value="1">GCS' = 1 (pamięć ODŁĄCZONA — wszystkie CS' = 1, stan Z)</option>
+        </select>
+
+        <label for="addrMode">Podłączenie linii do demultipleksera:</label>
+        <select id="addrMode">
+          <option value="high" selected>Standardowe (najstarsze bity -> demux)</option>
+          <option value="low">Przeplot (najmłodsze bity -> demux, np. adres 2 w 3. banku!)</option>
+          <option value="custom">Własne (kliknij wybrane bity A_i na pasku bitów!)</option>
+        </select>
+
+        <div id="customBox" class="custom-box" style="display:none;">
+          <div id="customHint"></div>
+          <label for="swapSelect" style="margin-top:8px;">Opcjonalna zamiana wyjść demultipleksera:</label>
+          <select id="swapSelect" style="margin-bottom:0;">
+            <option value="none" selected>Brak zamiany (wyjście i -> Bank i)</option>
+            <option value="0-2">Zamień wyjście 0 z wyjściem 2 (adres 2 -> Bank 2 bez przeplotu)</option>
+            <option value="reverse">Odwróć kolejność banków (wyjście i -> Bank max-i)</option>
+          </select>
+        </div>
+
+        <label for="testAddr">Szukany adres globalny (dziesiętnie):</label>
+        <input id="testAddr" type="number" min="0" value="2" />
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Parametry wynikowej struktury</h2>
+        <div id="errBox"></div>
+        <div class="stat-grid" id="stats"></div>
+      </div>
+
+      <div class="card">
+        <h2>Rozbicie binarnego adresu globalnego</h2>
+        <div id="addrSummary" style="font-family:monospace;font-size:0.95rem;margin-bottom:8px;"></div>
+        <div class="bit-bar" id="bitBar"></div>
+        <div class="legend">
+          <span><span class="dot" style="background:var(--amber);"></span>Bity sterujące demultiplekserem (wybór banku / CS')</span>
+          <span><span class="dot" style="background:var(--accent);"></span>Bity podłączone do modułów (adres wewnętrzny)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Macierz modułów SRAM (podświetlony aktywny bank)</h2>
+        <div id="matrix"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const modWordsEl = document.getElementById("modWords");
+const modWidthEl = document.getElementById("modWidth");
+const tgtWordsEl = document.getElementById("tgtWords");
+const tgtWidthEl = document.getElementById("tgtWidth");
+const addrModeEl = document.getElementById("addrMode");
+const gcsSelectEl = document.getElementById("gcsSelect");
+const customBoxEl = document.getElementById("customBox");
+const customHintEl = document.getElementById("customHint");
+const swapSelectEl = document.getElementById("swapSelect");
+const testAddrEl = document.getElementById("testAddr");
+const statsEl = document.getElementById("stats");
+const errBox = document.getElementById("errBox");
+const addrSummary = document.getElementById("addrSummary");
+const bitBar = document.getElementById("bitBar");
+const matrixEl = document.getElementById("matrix");
+
+let customDemuxBits = []; // bit indices (0 = A0, laTgt-1 = MSB), ordered from MSB to LSB of demux
+
+function ensureCustomBits(laTgt, kDemux) {
+  customDemuxBits = customDemuxBits.filter(b => b >= 0 && b < laTgt);
+  if (customDemuxBits.length !== kDemux) {
+    customDemuxBits = [];
+    for (let i = 0; i < kDemux; i++) customDemuxBits.push(laTgt - 1 - i);
+  }
+}
+
+function toggleCustomBit(bitPos, laTgt, kDemux) {
+  if (kDemux === 0) return;
+  const idx = customDemuxBits.indexOf(bitPos);
+  if (idx !== -1) {
+    // Move to end or replace only when another bit is picked: keep exact kDemux count by toggling queue
+    if (customDemuxBits.length > 1) {
+      customDemuxBits.splice(idx, 1);
+      // pick first non-selected bit to fill? Better: allow selecting via ring buffer
+      for (let b = laTgt - 1; b >= 0; b--) {
+        if (!customDemuxBits.includes(b) && b !== bitPos) {
+          customDemuxBits.push(b);
+          break;
+        }
+      }
+    }
+  } else {
+    customDemuxBits.push(bitPos);
+    while (customDemuxBits.length > kDemux) customDemuxBits.shift();
+  }
+  update();
+}
+
+function mapDemuxOutput(rawOut, kDepth) {
+  const sw = swapSelectEl.value;
+  if (addrModeEl.value !== "custom" || sw === "none") return rawOut;
+  if (sw === "0-2" && kDepth >= 3) {
+    if (rawOut === 0) return 2;
+    if (rawOut === 2) return 0;
+  }
+  if (sw === "reverse") return (kDepth - 1) - rawOut;
+  return rawOut;
+}
+
+function update() {
+  const mW = parseInt(modWordsEl.value, 10);
+  const mB = parseInt(modWidthEl.value, 10);
+  const tW = parseInt(tgtWordsEl.value, 10);
+  const tB = parseInt(tgtWidthEl.value, 10);
+  const mode = addrModeEl.value;
+  const gcsActive = gcsSelectEl.value === "0";
+
+  errBox.innerHTML = "";
+  if (tW < mW || tB < mB || tB % mB !== 0) {
+    errBox.innerHTML = `<div class="warn-box">Uwaga: Pamięć docelowa musi mieć liczbę słów &ge; liczby słów modułu, a długość słowa docelowego powinna być wielokrotnością słowa modułu.</div>`;
+    statsEl.innerHTML = ""; bitBar.innerHTML = ""; matrixEl.innerHTML = ""; addrSummary.textContent = "";
+    return;
+  }
+
+  const kWidth = tB / mB;
+  const kDepth = tW / mW;
+  const totalMods = kWidth * kDepth;
+  const laMod = Math.log2(mW);
+  const laTgt = Math.log2(tW);
+  const kDemux = laTgt - laMod;
+
+  let addr = parseInt(testAddrEl.value, 10);
+  if (isNaN(addr) || addr < 0) addr = 0;
+  if (addr >= tW) addr = tW - 1;
+  testAddrEl.max = tW - 1;
+
+  const capBytes = (tW * tB) / 8;
+  const capStr = capBytes >= 1024 ? `${capBytes / 1024} KiB` : `${capBytes} B`;
+
+  statsEl.innerHTML = `
+    <div class="stat"><div class="k">Łącznie modułów</div><div class="v">${totalMods} (${kDepth}×${kWidth})</div></div>
+    <div class="stat"><div class="k">Pojemność docelowa</div><div class="v">${capStr}</div></div>
+    <div class="stat"><div class="k">Linie adr. docelowe</div><div class="v">${laTgt} (A0..A${laTgt-1})</div></div>
+    <div class="stat"><div class="k">Linie adr. modułu</div><div class="v">${laMod}</div></div>
+    <div class="stat"><div class="k">Demultiplekser</div><div class="v">${kDemux === 0 ? "brak (1 bank)" : `1 z ${kDepth} (${kDemux} bit)`}</div></div>
+  `;
+
+  const bin = addr.toString(2).padStart(laTgt, "0");
+  let demuxBitList = [];
+  if (kDemux > 0) {
+    if (mode === "high") {
+      for (let i = 0; i < kDemux; i++) demuxBitList.push(laTgt - 1 - i);
+    } else if (mode === "low") {
+      for (let i = kDemux - 1; i >= 0; i--) demuxBitList.push(i);
+    } else {
+      ensureCustomBits(laTgt, kDemux);
+      demuxBitList = customDemuxBits.slice();
+    }
+  }
+  const modBitList = [];
+  for (let b = laTgt - 1; b >= 0; b--) {
+    if (!demuxBitList.includes(b)) modBitList.push(b);
+  }
+
+  customBoxEl.style.display = mode === "custom" ? "block" : "none";
+  if (mode === "custom") {
+    customHintEl.innerHTML = kDemux === 0
+      ? "Tylko 1 bank — brak demultipleksera."
+      : `Kliknij bity poniżej, aby wybrać <b>${kDemux}</b> linię/e na wejścia demuxa (od MSB do LSB demuxa): <code>${demuxBitList.map(b => "A"+b).join(", ")}</code>.<br/>Pozostałe do modułów: <code>${modBitList.map(b => "A"+b).join(", ")}</code>.`;
+  }
+
+  const demuxBin = demuxBitList.map(b => bin[laTgt - 1 - b]).join("");
+  const modBin = modBitList.map(b => bin[laTgt - 1 - b]).join("");
+  const rawDemuxOut = kDemux === 0 ? 0 : parseInt(demuxBin, 2);
+  const bankIdx = mapDemuxOutput(rawDemuxOut, kDepth);
+  const internalAddr = laMod === 0 ? 0 : parseInt(modBin, 2);
+
+  if (!gcsActive) {
+    addrSummary.innerHTML = `Adres <b>${addr}</b> = <code>${bin}₂</code> &rArr; <span style="color:#f87171;font-weight:700;">GCS' = 1: CAŁA PAMIĘĆ ODŁĄCZONA (wszystkie CS' = 1, szyna danych w stanie Z)</span>`;
+  } else {
+    const swapNote = (mode === "custom" && swapSelectEl.value !== "none") ? ` [wyjście demuxa ${rawDemuxOut} → Bank ${bankIdx}]` : "";
+    addrSummary.innerHTML = `Adres globalny <b>${addr}</b> = <code>${bin}₂</code> &rArr; <span style="color:var(--green);font-weight:700;">Bank ${bankIdx} (${bankIdx+1}. od góry)</span>${swapNote}, adres wewnętrzny = <span style="color:var(--accent);font-weight:700;">${internalAddr}</span> (<code>${modBin}₂</code>)`;
+  }
+
+  bitBar.innerHTML = "";
+  for (let i = 0; i < laTgt; i++) {
+    const bitPos = laTgt - 1 - i;
+    const isDemux = demuxBitList.includes(bitPos);
+    const demuxOrder = isDemux ? `S${kDemux - 1 - demuxBitList.indexOf(bitPos)}` : "";
+    const div = document.createElement("div");
+    div.className = "bit " + (isDemux ? "demux" : "mod") + (mode === "custom" ? " clickable" : "");
+    div.innerHTML = `<span class="idx">A${bitPos}${demuxOrder ? "<br/>"+demuxOrder : ""}</span><span class="val">${bin[i]}</span>`;
+    if (mode === "custom") {
+      div.title = "Kliknij, aby przypisać tę linię do demultipleksera";
+      div.addEventListener("click", () => toggleCustomBit(bitPos, laTgt, kDemux));
+    }
+    bitBar.appendChild(div);
+  }
+
+  matrixEl.innerHTML = "";
+  const maxShow = Math.min(kDepth, 16);
+  for (let b = 0; b < maxShow; b++) {
+    const isAct = gcsActive && b === bankIdx;
+    const row = document.createElement("div");
+    row.className = "bank-row" + (isAct ? " active" : (!gcsActive ? " gcs-off" : ""));
+    let rangeTxt = "";
+    if (mode === "high") rangeTxt = `adr: ${b * mW}..${(b + 1) * mW - 1}`;
+    else if (mode === "low") rangeTxt = `adr ≡ ${b} (mod ${kDepth})`;
+    else rangeTxt = `demux: ${demuxBitList.map(x => "A"+x).join(",")}`;
+    let chipsHtml = "";
+    for (let c = 0; c < kWidth; c++) {
+      const dLow = c * mB;
+      const dHigh = (c + 1) * mB - 1;
+      const dLbl = mB === 1 ? `D${dLow}` : `D${dLow}..D${dHigh}`;
+      chipsHtml += `<div class="chip">SRAM ${mW}×${mB}b<br/><b>${dLbl}</b></div>`;
+    }
+    row.innerHTML = `
+      <div class="bank-label">
+        <b>Bank ${b}</b> (${b+1}. moduł)<br/>
+        <span style="color:${isAct ? '#4ade80' : '#94a3b8'}">CS' = ${isAct ? '0 (AKTYWNY)' : '1 (Z)'}</span><br/>
+        <span style="font-size:0.75rem;color:#94a3b8;">${rangeTxt}</span>
+      </div>
+      <div class="chips">${chipsHtml}</div>
+    `;
+    matrixEl.appendChild(row);
+  }
+  if (kDepth > maxShow) {
+    const note = document.createElement("div");
+    note.style.cssText = "color:var(--muted);font-size:0.85rem;margin-top:8px;";
+    note.textContent = `Pokazano pierwsze ${maxShow} z ${kDepth} banków (aktywny: ${gcsActive ? "Bank " + bankIdx : "brak, GCS'=1"}).`;
+    matrixEl.appendChild(note);
+  }
+}
+
+[modWordsEl, modWidthEl, tgtWordsEl, tgtWidthEl, addrModeEl, gcsSelectEl, swapSelectEl, testAddrEl].forEach(el => {
+  el.addEventListener("input", update);
+  el.addEventListener("change", update);
+});
+update();
+</script>
+</body>
+</html>

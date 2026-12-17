@@ -1,0 +1,30 @@
+{
+  "ptc-context-and-guards": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ./hooks/ptc_hooks.py session",
+        "timeout": 5
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 ./hooks/ptc_hooks.py pre_invocation",
+        "timeout": 5
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "read_file|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/ptc_hooks.py pre_tool",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

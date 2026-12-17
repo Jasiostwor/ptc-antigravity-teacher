@@ -1,0 +1,22 @@
+# Systemowe macOS
+.DS_Store
+**/.DS_Store
+
+# Niezmienne binarne PDF-y wykładowe (~14 MB)
+materialy/*.pdf
+
+# Zdjęcia odręcznych rozwiązań z kartki (ciężkie pliki binarne)
+zadania/dzienne/*.jpg
+zadania/dzienne/*.jpeg
+zadania/dzienne/*.png
+zadania/dzienne/*.heic
+zadania/dzienne/*.webp
+zadania/dzienne/*.pdf
+
+# Tymczasowe, cache Pythona i paczki eksportowe
+__pycache__/
+**/__pycache__/
+*.pyc
+*.tmp
+*.bak
+*.zip
