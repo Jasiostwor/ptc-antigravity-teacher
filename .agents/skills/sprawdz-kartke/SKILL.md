@@ -24,4 +24,4 @@ Zanim ocenisz poprawność, w 3–6 zwięzłych punktach wypisz **co dokładnie 
 1. **Co jest dobrze:** konkretne elementy poprawne na rysunku.
 2. **Gdzie jest problem:** wskaż dokładnie element (bez dawania pełnego gotowca na starcie, chyba że student poprosił o wzorzec lub to końcowa ocena kolokwium).
 3. **Weryfikacja obliczeń:** dla tabel przejść, ROM i mapowania adresów sprawdź rachunki krótkim jednolinijkowcem `python3`.
-4. **Dziennik błędów:** istotne potknięcie dopisz w 1–2 liniach do `notatki/bledy_do_powtorki.md`.
+4. **Dziennik błędów:** istotne potknięcie dopisz w 1–2 liniach do `postep/bledy_do_powtorki.md`.

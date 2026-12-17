@@ -35,4 +35,4 @@ Gdy student odda odpowiedzi / zdjęcia:
    - pominięcie kaskadowego wykreślania `X` w tablicy równoważności,
    - pomylenie klatki Moore'a (prostokąt) z Mealy'ego (owal) w ASM lub jednoczesna modyfikacja i testowanie nowej wartości rejestru w tym samym stanie,
    - w zegarze BCD: reset godzin o `23:00:00` zamiast o `23:59:59`.
-5. Podsumuj wynik całkowity (`X / 30 pkt`), wskaż 3 najważniejsze rzeczy do poprawy i dopisz wykryte błędy do `notatki/bledy_do_powtorki.md`.
+5. Podsumuj wynik całkowity (`X / 30 pkt`), wskaż 3 najważniejsze rzeczy do poprawy i dopisz wykryte błędy do `postep/bledy_do_powtorki.md`.

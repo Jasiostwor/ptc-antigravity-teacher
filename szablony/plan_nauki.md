@@ -5,7 +5,7 @@
 
 ## Aktualny status (szybki start nowej sesji)
 - **Ostatnio ukończone:** brak (świeży start projektu — uruchom 1-promptowy setup z `README.md`).
-- **Następny krok:** Onboarding do `GEMINI.md`, a potem start Fazy 1 (Blok 1: Liczniki lub Blok 4: SRAM).
+- **Następny krok:** Onboarding do `postep/profil.md`, a potem start Fazy 1 (Blok 1: Liczniki lub Blok 4: SRAM).
 - **Aktywne pułapki do pilnowania:** do uzupełnienia po onboardingu.
 
 ---
@@ -28,11 +28,11 @@
   - Przerobić `notatki/02_automaty_synchroniczne.md` (sek. 1–2) i przeklikać wszystkie przykłady w `narzedzia/symulator_automatow.html`.
   - Narysować samodzielnie grafy: detektor sekwencji (z nakładaniem i bez), komparator szeregowy, szeregowe `+2` (Zad. 2.1a).
 - [ ] **04.01 (pon, zajęcia, 1–1,5 h) — Blok 2 (cz. 2): Redukcja stanów (tablica równoważności)**
-  - Przerobić `notatki/02_automaty_synchroniczne.md` (sek. 3) + slajdy `PTCW4_26.pdf` `s16–22`, `automaty.pdf` `s25–28`.
+  - Przerobić `notatki/02_automaty_synchroniczne.md` (sek. 3) + slajdy `PTCW4_26.pdf` `s16–22`, `automaty.pdf` `s25–28` + `narzedzia/trener_redukcji.html`.
   - Rozwiązać na kartce Zad. 2.2 + 2 dodatkowe redukcje (1 Moore, 1 Mealy z kaskadową propagacją `X`).
-- [ ] **05.01 (wt, zajęcia, 1–1,5 h) — Blok 2 (cz. 3): Kodowanie, wzbudzenia D/JK/T i ROM**
+- [ ] **05.01 (wt, zajęcia, 1–1,5 h) — Blok 2 (cz. 3): Kodowanie, wzbudzenia D/JK/T, wielowejściowe i ROM**
   - Przerobić `notatki/02_automaty_synchroniczne.md` (sek. 4–5) + `automaty.pdf` `s36–40`.
-  - Wyznaczyć funkcje wzbudzeń z jawnymi wagami oraz dokończyć Zad. 2.1b (ROM: rozmiar, zawartość, schemat) → `/sprawdz-kartke`.
+  - Rozwiązać Zad. 2.1b (ROM) i Zad. 2.3 (automat wielowejściowy + Gray + JK z jawnymi wagami) → `/sprawdz-kartke`.
 
 ### Faza 3: Synteza wyższego rzędu RTL / ASM (06.01 – 09.01) — Blok 3
 - [ ] **06.01 (śr, Trzech Króli — wolne, 2,5–3 h) — Blok 3 (cz. 1): Ścieżka danych (BO) i diagram ASM**
@@ -46,21 +46,21 @@
   - Rozwiązać na kartce Zad. 3.2 (ROM dla NWD: rozmiar + wybrane wiersze BIN/HEX) → `/sprawdz-kartke`.
 - [ ] **09.01 (sob, weekend, 2,5–3 h) — Blok 3 (cz. 4): Warianty BO/ASM + Kolokwium próbne #1**
   - 1 h: przejrzeć układ z SRAM (`ptc_cw5-6_26.pdf` `s68–73`), dzielenie (`s75–77`), mnożenie (`ptcw_14_25v.pdf` `s19–22`).
-  - 1,5–2 h: **Kolokwium próbne #1** (`/sprawdz-kolokwium`, 43 min długopisem na kartce) + surowa ocena + wpis do `notatki/bledy_do_powtorki.md`.
+  - 1,5–2 h: **Kolokwium próbne #1** (`/sprawdz-kolokwium`, 43 min długopisem na kartce) + surowa ocena + wpis do `postep/bledy_do_powtorki.md`.
 
 ### Faza 4: Egzaminy próbne, bufory i łatanie dziur (10.01 – 15.01)
 - [ ] **10.01 (nd, weekend — bufor, 2,5–3 h) — Łatanie dziur po #1 + trening pułapek**
   - Poprawić wszystkie błędne zadania z #1 na czysto bez podglądu.
   - Przećwiczyć 4 klasyczne pułapki: reset godzin o `23:59:59`, automat wielowejściowy (`PTCW4_26.pdf` `s24–28`), konflikt zapisu i testu w tym samym stanie ASM, nietypowy przeplot SRAM.
 - [ ] **11.01 (pon, zajęcia, 1–1,5 h) — Kolokwium próbne #2**
-  - `/sprawdz-kolokwium` (43 min na kartce, warianty przeciwne do #1) + ocena + aktualizacja `notatki/bledy_do_powtorki.md`.
+  - `/sprawdz-kolokwium` (43 min na kartce, warianty przeciwne do #1) + ocena + aktualizacja `postep/bledy_do_powtorki.md`.
 - [ ] **12.01 (wt, zajęcia — bufor, 1–1,5 h) — Dogrywka po #2 + sesja `/grill-me`**
   - Krótkie zadania z 1–2 najsłabszych podtematów + szybki wywiad `/grill-me` z pułapek egzaminacyjnych.
 - [ ] **13.01 (śr, zajęcia, 1–1,5 h) — Kolokwium próbne #3 (próba generalna)**
   - `/sprawdz-kolokwium` w pełnych warunkach egzaminacyjnych (43 min, zero notatek). Cel: ≥ 24/30 pkt w czasie.
 - [ ] **14.01 (czw, 45–60 min) — Lekka powtórka (BEZ nowego materiału)**
-  - Przejrzeć `notatki/bledy_do_powtorki.md` + poniższą checklistę; 15 min rozgrzewki z pamięci (wzory ROM, `K_szer`/`K_gl`, tablica D/T/JK, `23:59:59`).
-- [ ] **15.01 (pt, 13:30 / 15:10) — KOLOKWIUM PTC część 2** (rano maks. 15 min rzutu oka na `bledy_do_powtorki.md`).
+  - Przejrzeć `postep/bledy_do_powtorki.md` + poniższą checklistę; 15 min rozgrzewki z pamięci (wzory ROM, `K_szer`/`K_gl`, tablica D/T/JK, `23:59:59`).
+- [ ] **15.01 (pt, 13:30 / 15:10) — KOLOKWIUM PTC część 2** (rano maks. 15 min rzutu oka na `postep/bledy_do_powtorki.md`).
 
 > **Plan awaryjny przy poślizgu:** Dni **10.01** i **12.01** to wbudowane bufory. Jeśli wypadnie dzień w tygodniu roboczym (`04–08.01`), przesuwasz temat o 1 dzień i nadrabiasz w niedzielę `10.01`. Minimalny pakiet na pewne zaliczenie (~20–22/30 pkt): Blok 1 + Blok 4 + redukcja/ROM z Bloku 2 + kodowanie `1 z N` z Bloku 3.
 

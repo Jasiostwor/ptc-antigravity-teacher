@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Antigravity lifecycle hooks for PTC cz. 2 workspace.
+"""Antigravity lifecycle hooks for ptc-antigravity-teacher.
 
 Modes:
-  session        - SessionStart: injects study snapshot + active errors + countdown.
-  pre_invocation - PreInvocation: ensures snapshot is also injected in /btw branches
-                   (where SessionStart does not re-fire) or after snapshot changes,
+  session        - SessionStart: auto-bootstraps postep/ from szablony/ if missing,
+                   then injects profile + study snapshot + active errors + countdown.
+  pre_invocation - PreInvocation: ensures context is also injected in /btw branches
+                   (where SessionStart does not re-fire) or after postep/ changes,
                    deduplicated per conversationId + content hash.
   pre_tool       - PreToolUse: blocks read_file on full materialy/*.pdf and any writes
                    inside materialy/.
@@ -14,6 +15,7 @@ import datetime
 import hashlib
 import json
 import os
+import shutil
 import sys
 import tempfile
 
@@ -21,6 +23,7 @@ EXAM_DATE = datetime.date(2027, 1, 15)
 PROJECT_ROOT = os.path.realpath(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 )
+POSTEP_FILES = ("profil.md", "plan_nauki.md", "bledy_do_powtorki.md")
 
 
 def read_stdin_json() -> dict:
@@ -31,10 +34,40 @@ def read_stdin_json() -> dict:
         return {}
 
 
-def extract_snapshot() -> str:
-    plan_path = os.path.join(PROJECT_ROOT, "notatki", "00_profil_i_plan_nauki.md")
+def ensure_postep_files() -> None:
+    """Copy missing private student files from szablony/ to gitignored postep/."""
+    postep_dir = os.path.join(PROJECT_ROOT, "postep")
+    szablony_dir = os.path.join(PROJECT_ROOT, "szablony")
+    try:
+        os.makedirs(postep_dir, exist_ok=True)
+        for fname in POSTEP_FILES:
+            dst = os.path.join(postep_dir, fname)
+            src = os.path.join(szablony_dir, fname)
+            if not os.path.exists(dst) and os.path.isfile(src):
+                shutil.copyfile(src, dst)
+    except OSError:
+        pass
+
+
+def extract_profile() -> str:
+    prof_path = os.path.join(PROJECT_ROOT, "postep", "profil.md")
+    if not os.path.isfile(prof_path):
+        return ""
     lines = []
-    if os.path.exists(plan_path):
+    with open(prof_path, "r", encoding="utf-8") as f:
+        for line in f:
+            s = line.strip()
+            if s:
+                lines.append(s)
+            if len(lines) >= 15:
+                break
+    return "\n".join(lines)
+
+
+def extract_snapshot() -> str:
+    plan_path = os.path.join(PROJECT_ROOT, "postep", "plan_nauki.md")
+    lines = []
+    if os.path.isfile(plan_path):
         in_snap = False
         with open(plan_path, "r", encoding="utf-8") as f:
             for line in f:
@@ -49,12 +82,12 @@ def extract_snapshot() -> str:
                         lines.append(s)
                     if len(lines) >= 12:
                         break
-    return "\n".join(lines) if lines else "(brak snapshotu w notatki/00_profil_i_plan_nauki.md)"
+    return "\n".join(lines) if lines else "(brak snapshotu w postep/plan_nauki.md)"
 
 
 def extract_active_errors() -> str:
-    err_path = os.path.join(PROJECT_ROOT, "notatki", "bledy_do_powtorki.md")
-    if not os.path.exists(err_path):
+    err_path = os.path.join(PROJECT_ROOT, "postep", "bledy_do_powtorki.md")
+    if not os.path.isfile(err_path):
         return ""
     active = []
     in_new = False
@@ -72,17 +105,23 @@ def extract_active_errors() -> str:
 
 
 def build_context_message() -> tuple[str, str]:
+    ensure_postep_files()
     today = datetime.date.today()
     days_left = (EXAM_DATE - today).days
+    prof = extract_profile()
     snap = extract_snapshot()
     errs = extract_active_errors()
 
     parts = [
         f"[PTC cz. 2 — auto-snapshot | dzisiaj: {today.isoformat()} | do kolokwium (2027-01-15): {days_left} dni]",
-        snap,
     ]
+    if prof:
+        parts.append("Profil studenta (postep/profil.md):")
+        parts.append(prof)
+    parts.append("Aktualny status (postep/plan_nauki.md):")
+    parts.append(snap)
     if errs:
-        parts.append("Aktywne błędy do powtórki (spaced retrieval):")
+        parts.append("Aktywne błędy do powtórki (postep/bledy_do_powtorki.md):")
         parts.append(errs)
     msg = "\n".join(parts)
     digest = hashlib.sha256(msg.encode("utf-8")).hexdigest()[:12]
@@ -139,7 +178,6 @@ def handle_session(payload: dict) -> dict:
 
 
 def handle_pre_invocation(payload: dict) -> dict:
-    # Only evaluate once per user turn (invocationNum == 0), never between tool rounds.
     if payload.get("invocationNum", 0) != 0:
         return {}
     msg, digest = build_context_message()

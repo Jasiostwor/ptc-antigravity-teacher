@@ -2,6 +2,10 @@
 .DS_Store
 **/.DS_Store
 
+# Prywatny stan nauki studenta (tworzony automatycznie z szablony/ — gwarantuje bezkonfliktowy git pull!)
+postep/
+zadania/kolokwium_probne_*.md
+
 # Niezmienne binarne PDF-y wykładowe (~14 MB)
 materialy/*.pdf
 

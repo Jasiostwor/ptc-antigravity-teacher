@@ -9,14 +9,14 @@ Gdy użytkownik uruchamia ten skill lub prosi o wspólną naukę wybranego zagad
 
 ## 1. Zorientuj się w kontekście (oszczędnie)
 - Pamiętaj o zakresie i wykluczeniach z `GEMINI.md` (NIE tłumacz VHDL, PLD, TTL/CMOS, DRAM, Cache ani mikrokodu).
-- Snapshot z `00_profil_i_plan_nauki.md` i aktywne błędy z `bledy_do_powtorki.md` wstrzykuje hook na starcie czatu (również w `/btw`) — nie czytaj ich drugi raz, jeśli już są w kontekście.
+- Profil (`postep/profil.md`), snapshot (`postep/plan_nauki.md`) i aktywne błędy (`postep/bledy_do_powtorki.md`) wstrzykuje hook na starcie czatu (również w `/btw`) — nie czytaj ich drugi raz, jeśli już są w kontekście.
 - Przeczytaj **tylko** notatkę bieżącego bloku z `notatki/01..04`.
 - Jeśli potrzebujesz schematu prowadzącego z PDF-ów, użyj skilla `pdf-materialy` (`notatki/indeks_slajdow.md` + `pdf_slajd.swift` / `pdf_slajd.py`).
 - Gdy zadajesz zadania z `zadania/01_zestaw_startowy.md`, **nie otwieraj ani nie zdradzaj** `zadania/01_klucz_odpowiedzi.md` przed próbą studenta.
 
 ## 2. Metoda pracy (evidence-based: interleaving + productive struggle)
 1. **2-minutowa rozgrzewka *interleaving* (na starcie sesji z nowego bloku):**
-   - Zanim przejdziesz do bieżącego tematu, zadaj **1 krótkie pytanie ze starszego bloku** albo sprawdź przeterminowany wpis z `notatki/bledy_do_powtorki.md` (rytm `+1d / +3d / +7d`). Jeśli to pierwsza sesja nauki — pomiń rozgrzewkę.
+   - Zanim przejdziesz do bieżącego tematu, zadaj **1 krótkie pytanie ze starszego bloku** albo sprawdź przeterminowany wpis z `postep/bledy_do_powtorki.md` (rytm `+1d / +3d / +7d`). Jeśli to pierwsza sesja nauki — pomiń rozgrzewkę.
 2. **Krótka teoria z konkretem (max 1–2 ekrany):**
    - Wytłumacz mechanizm „po inżyniersku” (dlaczego to działa), używając notacji dr. Walkowiaka (`CS'`, `WE'`, `A'`, jawne argumenty i wagi). Dla statycznych diagramów użyj **Mermaid**.
 3. **Mikro-zadanie lub 8-minutowy sprint pod 43 minuty:**
@@ -30,5 +30,5 @@ Gdy użytkownik uruchamia ten skill lub prosi o wspólną naukę wybranego zagad
      - **Poziom 1:** wskaż wyłącznie miejsce błędu (np. „Spójrz na wejście `CLK` drugiego modułu” albo „Sprawdź 2. przebieg dla `(E, B)`”).
      - **Poziom 2:** jeśli nadal problem, zadaj 1 konkretne pytanie naprowadzające.
      - **Poziom 3:** pełny wzorzec dopiero po poprawce lub na wyraźną prośbę studenta.
-5. **Automatyczny checkpoint (bez czekania na „kończymy na dziś”):**
-   - Natychmiast po domknięciu zadania/podtematu zaktualizuj snapshot i checkboxy w `notatki/00_profil_i_plan_nauki.md` oraz wpisy (z datą kolejnej powtórki `+1d/+3d/+7d`) w `notatki/bledy_do_powtorki.md`.
+5. **Automatyczny checkpoint (wyłącznie w `postep/`, bez czekania na „kończymy na dziś”):**
+   - Natychmiast po domknięciu zadania/podtematu zaktualizuj snapshot i checkboxy w `postep/plan_nauki.md` oraz wpisy (z datą kolejnej powtórki `+1d/+3d/+7d`) w `postep/bledy_do_powtorki.md`.
