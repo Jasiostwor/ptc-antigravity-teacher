@@ -7,7 +7,7 @@ description: Tworzy interaktywne wizualizatory i symulatory HTML/SVG/JS (bez zew
 
 ## Najpierw sprawdź tańszą alternatywę
 - Jeśli student potrzebuje tylko statycznego grafu stanów, diagramu ASM albo schematu blokowego — narysuj **Mermaid** w czacie (znacznie szybciej i taniej tokenowo niż generowanie HTML).
-- Jeśli pasuje gotowe narzędzie w `narzedzia/` (`symulator_automatow.html`, `trener_redukcji.html` lub `kalkulator_sram.html`) — użyj go lub rozszerz zamiast pisać od zera.
+- Jeśli pasuje gotowe narzędzie w `narzedzia/` (otwórz wspólny hub `narzedzia/index.html` albo bezpośrednio `symulator_automatow.html`, `trener_redukcji.html`, `kalkulator_sram.html`) — użyj go lub rozszerz zamiast pisać od zera.
 
 ## Gdy potrzebny jest interaktywny symulator takt-po-takcie
 1. Zbuduj pojedynczy, samowystarczalny plik HTML (wbudowany CSS + SVG + vanilla JS, zero zewnętrznych CDN-ów) i zapisz go w `narzedzia/` pod czytelną nazwą (np. `narzedzia/symulator_asm_nwd.html`).

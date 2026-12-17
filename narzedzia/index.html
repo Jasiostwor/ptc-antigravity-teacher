@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Centrum Narzędzi PTC cz. 2 — Symulatory i Stoper 1,5 h</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.5; max-width: 1120px; margin-inline: auto;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.65rem; color: var(--accent); }
+    .sub { color: var(--muted); margin-bottom: 22px; font-size: 0.94rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px; font-size: 1.08rem;
+      border-bottom: 1px solid var(--border); padding-bottom: 8px;
+    }
+    .sim-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .sim-tile {
+      background: #0b1220; border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 12px;
+      transition: border-color .15s, transform .15s;
+    }
+    .sim-tile:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .pill {
+      display: inline-block; padding: 2px 9px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 700;
+      background: #0ea5e922; color: var(--accent); margin-bottom: 6px;
+    }
+    .sim-tile h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .sim-tile p { margin: 0; font-size: 0.86rem; color: var(--muted); }
+    a.btn-link, button {
+      display: inline-block; text-decoration: none; text-align: center;
+      padding: 9px 14px; border-radius: 8px; border: none;
+      font-weight: 700; font-size: 0.88rem; cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-amber { background: var(--amber); color: #451a03; }
+    .btn-muted { background: #334155; color: var(--text); }
+    button:hover, a.btn-link:hover { opacity: 0.9; }
+    .timer-wrap {
+      display: grid; grid-template-columns: 320px 1fr; gap: 18px; align-items: center;
+    }
+    @media (max-width: 780px) { .timer-wrap { grid-template-columns: 1fr; } }
+    .clock-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 3.1rem; font-weight: 800; letter-spacing: 2px;
+      text-align: center; padding: 16px; border-radius: 12px;
+      background: #0b1220; border: 2px solid var(--border); color: var(--accent);
+    }
+    .clock-display.warn { border-color: var(--amber); color: var(--amber); }
+    .clock-display.done { border-color: var(--red); color: var(--red); }
+    .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .phase-bar {
+      display: grid; grid-template-columns: 15fr 22fr 28fr 15fr 10fr;
+      gap: 4px; margin-top: 10px;
+    }
+    .phase {
+      background: #0b1220; border: 1px solid var(--border); border-radius: 6px;
+      padding: 6px 4px; text-align: center; font-size: 0.74rem; color: var(--muted);
+    }
+    .phase.active { border-color: var(--green); background: #14532d44; color: #bbf7d0; font-weight: 700; }
+    .phase.passed { opacity: 0.5; }
+    .progress-track {
+      height: 8px; background: #0b1220; border-radius: 999px; overflow: hidden;
+      border: 1px solid var(--border); margin-top: 10px;
+    }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width .3s; }
+    ul.check { margin: 0; padding-left: 20px; font-size: 0.88rem; color: #cbd5e1; }
+    ul.check li { margin: 5px 0; }
+    code { background: #0b1220; padding: 1px 5px; border-radius: 4px; color: #7dd3fc; }
+  </style>
+</head>
+<body>
+  <h1>Centrum Narzędzi PTC część 2</h1>
+  <div class="sub">Jedna zakładka do nauki: 3 interaktywne symulatory + minutnik egzaminacyjny 1,5 h (90 min) i sprinty 10 min.</div>
+
+  <div class="card">
+    <h2>Stoper egzaminacyjny i sprinty na czas</h2>
+    <div class="timer-wrap">
+      <div>
+        <div id="clock" class="clock-display">90:00</div>
+        <div class="btns" style="justify-content:center;">
+          <button class="btn-green" id="startBtn">Start</button>
+          <button class="btn-amber" id="pauseBtn">Pauza</button>
+          <button class="btn-muted" id="resetBtn">Reset</button>
+        </div>
+      </div>
+      <div>
+        <div class="btns" style="margin-top:0;">
+          <button class="btn-primary" data-preset="5400" data-label="Kolokwium próbne (1,5 h = 90 min)">Kolokwium 1,5 h (90 min)</button>
+          <button class="btn-muted" data-preset="600" data-label="Sprint zadaniowy (10 min)">Sprint (10 min)</button>
+          <button class="btn-muted" data-preset="120" data-label="Rozgrzewka interleaving (2 min)">Rozgrzewka (2 min)</button>
+        </div>
+        <div id="timerMode" style="margin-top:10px;font-size:0.9rem;color:#cbd5e1;">Tryb: <b>Kolokwium próbne (1,5 h = 90 min)</b> — sygnał ostrzegawczy na 15 min przed końcem.</div>
+        <div class="progress-track"><div id="progFill" class="progress-fill"></div></div>
+        <div id="phaseBar" class="phase-bar">
+          <div class="phase" data-from="0" data-to="900">Zad 1: Liczniki<br/>15 min</div>
+          <div class="phase" data-from="900" data-to="2220">Zad 2: Automaty<br/>22 min</div>
+          <div class="phase" data-from="2220" data-to="3900">Zad 3: ASM/RTL<br/>28 min</div>
+          <div class="phase" data-from="3900" data-to="4800">Zad 4: SRAM<br/>15 min</div>
+          <div class="phase" data-from="4800" data-to="5400">Sprawdzenie<br/>10 min</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Interaktywne symulatory</h2>
+    <div class="sim-grid">
+      <div class="sim-tile">
+        <div>
+          <span class="pill">Blok 2 — Automaty</span>
+          <h3>Symulator Automatów (Mealy / Moore / ROM)</h3>
+          <p>Wszystkie przykłady z wykładu krok po kroku: NKB→U2, +1, -1, ×3, -3, detektor 110. Podgląd grafu SVG, dekodowanie U2/UZ ze znakiem oraz tabele ROM1/ROM2 i wariant 2 (slajd 39).</p>
+        </div>
+        <a class="btn-link btn-primary" href="./symulator_automatow.html" target="_blank">Otwórz symulator →</a>
+      </div>
+
+      <div class="sim-tile">
+        <div>
+          <span class="pill">Blok 2 — Redukcja</span>
+          <h3>Trener Tablicy Równoważności</h3>
+          <p>Klikany dolny trójkąt (4 zadania z wykładu i zestawu, w tym 7-stanowy wielowejściowy). Tryb samodzielnego wykreślania z oceną + animacja kaskadowej propagacji X1 → X2 → X3.</p>
+        </div>
+        <a class="btn-link btn-primary" href="./trener_redukcji.html" target="_blank">Otwórz trener →</a>
+      </div>
+
+      <div class="sim-tile">
+        <div>
+          <span class="pill">Blok 4 — SRAM</span>
+          <h3>Kalkulator i Wizualizator SRAM</h3>
+          <p>Dobór liczby modułów, linii adresowych, przełącznik <code>GCS'</code> (stan Z), adresowanie blokowe, przeplot oraz klikane własne przypisanie linii do demultipleksera i zamiana wyjść.</p>
+        </div>
+        <a class="btn-link btn-primary" href="./kalkulator_sram.html" target="_blank">Otwórz kalkulator →</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Checklista ostatnich 10 minut kolokwium (przed oddaniem kartki)</h2>
+    <ul class="check">
+      <li><b>Liczniki / zegary:</b> czy reset godzin BCD następuje o <code>23:59:59</code> (z <code>TC_M10</code>), a nie o <code>23:00:00</code>? Czy dwa resety aktywne zerem łączysz bramką <b>AND</b> i czy jest <code>INIT'</code>?</li>
+      <li><b>Automaty:</b> czy z każdego stanu wychodzą wszystkie kombinacje wejść (<code>0/1</code> lub <code>00..11</code>)? Czy sprawdziłeś 2. i 3. przebieg propagacji <code>X</code> w tablicy równoważności?</li>
+      <li><b>Funkcje wzbudzeń:</b> czy przy każdym <code>Σ(...)</code> podałeś <b>jawną listę argumentów i ich wagi</b>, np. <code>DA(QB, QA, WE)</code> o wagach <code>(4, 2, 1)</code>?</li>
+      <li><b>ASM / RTL:</b> czy prostokąt = Moore, owal = Mealy? Czy w tym samym stanie NIE modyfikujesz rejestru i jednocześnie nie testujesz jego NOWEJ wartości?</li>
+      <li><b>Pamięci SRAM:</b> czy podłączyłeś globalne <code>GCS'</code> na wejście demultipleksera i sprawdziłeś poziomy aktywne zerem (<code>CS'</code>, <code>WE'</code>, <code>OE'</code>)?</li>
+    </ul>
+  </div>
+
+<script>
+let totalSec = 5400;
+let remSec = 5400;
+let timerId = null;
+let warned15 = false;
+
+const clockEl = document.getElementById("clock");
+const modeEl = document.getElementById("timerMode");
+const progFill = document.getElementById("progFill");
+const phaseBar = document.getElementById("phaseBar");
+const phaseEls = Array.from(phaseBar.querySelectorAll(".phase"));
+
+function beep(freq, durMs) {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = freq;
+    gain.gain.value = 0.08;
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start();
+    setTimeout(() => { osc.stop(); ctx.close(); }, durMs);
+  } catch (_) {}
+}
+
+function fmt(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function renderTimer() {
+  clockEl.textContent = fmt(remSec);
+  clockEl.className = "clock-display";
+  if (remSec === 0) clockEl.classList.add("done");
+  else if (totalSec === 5400 && remSec <= 900) clockEl.classList.add("warn");
+  else if (totalSec <= 600 && remSec <= 60) clockEl.classList.add("warn");
+
+  const elapsed = totalSec - remSec;
+  progFill.style.width = `${Math.min(100, (elapsed / totalSec) * 100)}%`;
+
+  phaseBar.style.display = totalSec === 5400 ? "grid" : "none";
+  if (totalSec === 5400) {
+    for (const el of phaseEls) {
+      const from = parseInt(el.dataset.from, 10);
+      const to = parseInt(el.dataset.to, 10);
+      el.classList.remove("active", "passed");
+      if (elapsed >= to) el.classList.add("passed");
+      else if (elapsed >= from && elapsed < to && (timerId || elapsed > 0)) el.classList.add("active");
+    }
+  }
+}
+
+function tick() {
+  if (remSec <= 0) {
+    clearInterval(timerId); timerId = null;
+    beep(880, 400);
+    renderTimer();
+    return;
+  }
+  remSec--;
+  if (totalSec === 5400 && remSec === 900 && !warned15) {
+    warned15 = true;
+    beep(660, 250);
+  }
+  renderTimer();
+}
+
+document.getElementById("startBtn").addEventListener("click", () => {
+  if (timerId || remSec <= 0) return;
+  timerId = setInterval(tick, 1000);
+  renderTimer();
+});
+
+document.getElementById("pauseBtn").addEventListener("click", () => {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+  remSec = totalSec; warned15 = false;
+  renderTimer();
+});
+
+document.querySelectorAll("button[data-preset]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    totalSec = parseInt(btn.dataset.preset, 10);
+    remSec = totalSec; warned15 = false;
+    document.querySelectorAll("button[data-preset]").forEach(b => {
+      b.className = b === btn ? "btn-primary" : "btn-muted";
+    });
+    const extra = totalSec === 5400 ? " — sygnał ostrzegawczy na 15 min przed końcem." : ".";
+    modeEl.innerHTML = `Tryb: <b>${btn.dataset.label}</b>${extra}`;
+    renderTimer();
+  });
+});
+
+renderTimer();
+</script>
+</body>
+</html>

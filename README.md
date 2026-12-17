@@ -1,105 +1,116 @@
-# PTC część 2 — Środowisko do nauki z agentem AI (WI PP, 15.01.2027)
+# PTC część 2 — Twój korepetytor AI w Google Antigravity
 
-Gotowe, zoptymalizowane pod kątem oszczędności tokenów środowisko przygotowawcze do sprawdzianu **„PTC część 2”** (dr Rafał Walkowiak): kompendia ze wszystkich 4 bloków, indeks 557 stron slajdów, 3 interaktywne symulatory HTML, zestaw zadań z chronionym kluczem, 5 skilli egzaminacyjnych, 3 reguły oraz automatyczne hooki Antigravity (działające także w `/btw`).
+Kompletne, oszczędne tokenowo środowisko do nauki na sprawdzian **„PTC część 2”** (WI PP, dr Rafał Walkowiak, **15.01.2027**, **1,5 h / 30 pkt**).
 
-Architektura repozytorium **rozdziela wspólne ustawienia od Twoich prywatnych postępów (`postep/` w `.gitignore`)**, więc w trakcie nauki możesz w dowolnym momencie zrobić czyste **`git pull`**, aby pobrać nowe poprawki, notatki czy narzędzia **bez żadnych konfliktów i bez utraty swoich postępów**.
+W środku masz: 4 kompendia egzaminacyjne, indeks 557 stron slajdów (agent nigdy nie ładuje całych PDF-ów), centrum narzędzi ze stoperem **1,5 h** i 3 interaktywnymi symulatorami HTML, sprawdzanie odręcznych zdjęć z kartki oraz metodykę nauki opartą na badaniach (krótkie rozgrzewki z poprzednich bloków, powtórki błędów `+1d/+3d/+7d` i zakaz oddawania gotowców przed Twoją próbą).
+
+> **Bezproblemowe aktualizacje (`git pull`):** Twój prywatny profil, plan i błędy żyją w ignorowanym folderze `postep/`. Możesz w dowolnym momencie pobrać nowe poprawki z GitHuba bez konfliktów i bez utraty postępów.
 
 ---
 
-## 1. Wymagania (co trzeba mieć pobrane)
+## Szybki start (3 kroki)
 
-| Narzędzie | Status | Po co? | Skąd pobrać / jak zainstalować |
+### Krok 1: Zainstaluj wymagane narzędzia
+
+| Narzędzie | Wymagane? | Po co? | Instalacja |
 | :--- | :--- | :--- | :--- |
-| **Google Antigravity** | **Wymagane** | Aplikacja z agentem AI uruchamiająca projekt (`GEMINI.md`, hooki, reguły, skille). | Aplikacja Google Antigravity |
-| **Python 3** | **Wymagane** | Uruchamia automatyczne hooki (`.agents/hooks.json`), cichą weryfikację obliczeń binarnych/ROM/SRAM, `check_projekt.py` oraz `pdf_slajd.py` na Windows/Linux. | **macOS:** `brew install python` lub [python.org](https://www.python.org/downloads/)<br>**Windows:** [python.org](https://www.python.org/downloads/) *(zaznacz „Add python.exe to PATH”)*<br>**Linux:** `sudo apt install python3` |
-| **Git** | **Zalecane** | Klonowanie repozytorium i bezkonfliktowe pobieranie aktualizacji przez `git pull`. | **macOS:** wbudowany (`xcode-select --install`)<br>**Windows:** [git-scm.com](https://git-scm.com/downloads)<br>**Linux:** `sudo apt install git` |
-| **Biblioteka PDF dla Pythona** *(tylko Windows / Linux)* | *Opcjonalne na macOS* | Na **macOS** działa wbudowany `swift` (`narzedzia/pdf_slajd.swift`) bez żadnej instalacji. Na **Windows/Linux** pozwala `narzedzia/pdf_slajd.py` wyciągać i renderować pojedyncze slajdy PDF. | **Windows / Linux:** `pip install pymupdf` *(pełna obsługa: tekst + wyszukiwanie + render PNG)* lub lekko `pip install pypdf` *(tylko tekst)*. |
+| **Google Antigravity** | **Tak** | Uruchamia projekt (`GEMINI.md`, hooki, skille, reguły). | Aplikacja Google Antigravity |
+| **Python 3** | **Tak** | Hooki auto-kontekstu, bezbłędna weryfikacja obliczeń (ROM/SRAM/redukcje) i obsługa PDF na Windows/Linux. | **macOS:** `brew install python` lub [python.org](https://www.python.org/downloads/)<br>**Windows:** [python.org](https://www.python.org/downloads/) *(zaznacz „Add python.exe to PATH”)*<br>**Linux:** `sudo apt install python3` |
+| **Git** | **Zalecane** | Klonowanie repo i łatwe aktualizacje przez `git pull`. | **macOS:** `xcode-select --install`<br>**Windows:** [git-scm.com](https://git-scm.com/downloads)<br>**Linux:** `sudo apt install git` |
+| **PyMuPDF** *(tylko Windows/Linux)* | *Nie na macOS* | Wyciąganie i render 1 slajdu z PDF-ów (na macOS działa wbudowany `swift` bez instalacji). | **Windows / Linux:** `pip install pymupdf` *(lub lekko tylko tekst: `pip install pypdf`)* |
 
 ---
 
-## 2. Jak uruchomić projekt (wybierz swój wariant)
+### Krok 2: Pobierz projekt i dorzuć PDF-y
 
-### Wariant A: Klonujesz projekt z GitHuba *(zalecane — daje łatwe `git pull`)*
+**Opcja A — z GitHuba *(zalecane — dostajesz aktualizacje przez `git pull`)*:**
 1. Sklonuj repozytorium:
    ```bash
    git clone https://github.com/Jasiostwor/ptc-antigravity-teacher.git
    ```
-2. **Wrzuć pliki PDF z wykładów i ćwiczeń do `materialy/`** *(w publicznym repozytorium PDF-y są domyślnie ignorowane przez `.gitignore` ze względów licencyjnych)*:
-   - **Obowiązujące do PTC cz. 2 (8 plików):** `liczniki.pdf`, `PTCw3_25.pdf`, `PTCW4_26.pdf`, `automaty.pdf`, `ptc_w5_26swp.pdf`, `ptc_cw5-6_26.pdf`, `ptcw_14_25v.pdf`, `PTCw_pamiec_25.pdf`.
-   - *(Opcjonalnie z cz. 1: `ptc1_25.pdf`, `PTCw2_25.pdf`, `funkcje_boolowskie_25_26.pdf`, `liczby_binarna_26_27.pdf`, `przyklady_25_cw1.pdf` — nie są wymagane).*
-3. **Otwórz folder** `ptc-antigravity-teacher` w **Google Antigravity** jako projekt (`Projects`).
+2. Skopiuj PDF-y z eKursów do folderu `materialy/` *(publiczne repo celowo nie zawiera cudzych PDF-ów)*:
+   - **8 plików z zakresu PTC cz. 2:** `liczniki.pdf`, `PTCw3_25.pdf`, `PTCW4_26.pdf`, `automaty.pdf`, `ptc_w5_26swp.pdf`, `ptc_cw5-6_26.pdf`, `ptcw_14_25v.pdf`, `PTCw_pamiec_25.pdf`.
+3. Otwórz folder `ptc-antigravity-teacher` w **Google Antigravity** jako projekt (`Projects`).
 
-### Wariant B: Dostałeś gotową paczkę ZIP (razem z PDF-ami)
-1. **Rozpakuj** archiwum w wygodnym miejscu (np. `Dokumenty/PTC_Kolokwium_2`) — PDF-y są już w `materialy/`.
-2. **Otwórz rozpakowany folder** w **Google Antigravity** jako projekt (`Projects`).
+**Opcja B — z gotowej paczki ZIP:** rozpakuj archiwum (PDF-y są już w `materialy/`) i otwórz folder w Google Antigravity jako projekt.
 
-> **Tip oszczędnościowy:** jeśli masz w Antigravity włączone pluginy programistyczne niezwiązane z PTC (np. Expo, Firebase, Mobbin), wyłącz je tymczasowo w **Plugins Manager** — odzyskasz ok. 3–4 tys. tokenów na każdym zapytaniu.
+> **Oszczędność limitu:** wyłącz tymczasowo w **Plugins Manager** nieużywane pluginy programistyczne (np. Expo, Firebase, Mobbin) — odzyskasz ~3–4 tys. tokenów na **każdym** zapytaniu.
 
 ---
 
-## 3. Automatyczna konfiguracja przez agenta (1 prompt)
+### Krok 3: Pierwszy czat — uruchom `/plan` i `/start`
 
-Otwórz pierwszy czat w tym projekcie i **wklej ten prompt**:
+Otwórz pierwszy czat w tym projekcie i **wpisz po prostu**:
 
 ```text
-Zainicjalizuj dla mnie ten projekt do nauki PTC cz. 2 automatycznie:
-1. Sprawdź mój system operacyjny oraz obecność: python3 (lub python na Windows) i narzędzia PDF (`pdf_slajd.swift` na macOS lub `pdf_slajd.py` na Windows/Linux). Jeśli czegoś brakuje, podaj 1 krótką komendę instalacji. NIE edytuj trackowanych plików repo (np. GEMINI.md ani .agents/hooks.json), żeby działało bezkonfliktowe `git pull`.
-2. Uruchom `python3 narzedzia/check_projekt.py` (lub `python`) i potwierdź stan środowiska oraz obecność PDF-ów w `materialy/`.
-3. Upewnij się, że istnieją moje prywatne pliki w ignorowanym folderze `postep/` (`profil.md`, `plan_nauki.md`, `bledy_do_powtorki.md` — skopiowane z `szablony/`), a potem zadaj mi 3 krótkie pytania onboardingowe i zapisz profil wyłącznie w `postep/profil.md`.
+/plan /start
 ```
 
-> **Uwaga dla Windows (jeśli `python3` otwiera Microsoft Store zamiast Pythona):** wyłącz w Windows alias sklepu (*Ustawienia → Aplikacje → Aliasy wykonywania aplikacji → wyłącz `python3.exe`*) lub utwórz kopię `python.exe` jako `python3.exe` w katalogu Pythona. Jeśli wolisz zmienić `python3` na `python` w `.agents/hooks.json`, od razu uruchom `git update-index --skip-worktree .agents/hooks.json`, żeby nie blokować przyszłych `git pull`.
+**Co zrobi za Ciebie agent (automatycznie):**
+1. Po cichu sprawdzi Twój system, Pythona, narzędzie PDF i utworzy Twój prywatny folder `postep/` z szablonów.
+2. Wyświetli Ci **3 klikalne pytania** (kiedy zaczynasz, co sprawiało kłopot w PTC cz. 1, jaki styl pracy wolisz).
+3. Dobierze wariant planu do liczby dni pozostałych do `15.01.2027`:
+   - **Tryb pełny (≥ 14 dni):** wszystkie 4 bloki + 3 próbne kolokwia po **1,5 h** (cel: 25–30 pkt),
+   - **Tryb intensywny (6–13 dni):** skondensowane bloki + codzienne 10-min sprinty + 2 próbne kolokwia po **1,5 h**,
+   - **Tryb ratunkowy (≤ 5 dni):** pakiet „pewne zaliczenie” (~18–21 pkt: Liczniki + SRAM + redukcja/ROM + `1 z N`).
+4. Pokaże gotowy plan (z wbudowanymi rozgrzewkami, powtórkami błędów, sprintami i buforami) do zatwierdzenia jednym kliknięciem i zapisze Twój profil w `postep/profil.md` oraz harmonogram w `postep/plan_nauki.md`.
+
+> **Uwaga dla Windows:** jeśli w terminalu komenda `python3` otwiera Microsoft Store zamiast Pythona, wyłącz ten alias w *Ustawienia → Aplikacje → Aliasy wykonywania aplikacji (`python3.exe`)* albo skopiuj `python.exe` jako `python3.exe`. Nie edytuj trackowanych plików repo, żeby `git pull` zawsze wchodził czysto (gdybyś musiał zmienić `.agents/hooks.json`, od razu uruchom `git update-index --skip-worktree .agents/hooks.json`).
 
 ---
 
-## 4. Jak działają aktualizacje (`git pull` bez konfliktów)
+## Jak używać na co dzień (ściąga komend)
 
-- Wszystko, co należy do Ciebie (Twój profil `postep/profil.md`, plan i checkboxy `postep/plan_nauki.md`, dziennik błędów `postep/bledy_do_powtorki.md`, próbne kolokwia `zadania/kolokwium_probne_*.md`, zdjęcia z `zadania/dzienne/` oraz `materialy/*.pdf`), jest **ignorowane przez `.gitignore`**.
-- Agent podczas nauki zapisuje **wyłącznie w `postep/`** i nie dotyka plików wspólnych (`GEMINI.md`, `.agents/`, `notatki/`, `narzedzia/`, `szablony/`).
-- Dzięki temu, gdy w repozytorium pojawią się poprawki notatek, nowe zadania, ulepszone symulatory HTML albo aktualizacje reguł/skilli, wystarczy uruchomić w folderze projektu:
-  ```bash
-  git pull
-  ```
-  Aktualizacja wejdzie czysto (`Fast-forward`), a Twój cały folder `postep/` pozostanie w 100% nietknięty.
+Najważniejsza zasada: **1 czat = 1 blok lub 1 próbne kolokwium**. Nie musisz pisać „kończymy na dziś” — agent sam zapisuje postępy w `postep/` po każdym domkniętym kroku, a na starcie kolejnego czatu (również w `/btw`) hook automatycznie wstrzykuje Twój profil, plan i listę błędów.
 
----
-
-## 5. Struktura projektu
-
-| Ścieżka | Status w Git | Zawartość |
-| :--- | :--- | :--- |
-| `GEMINI.md` | Trackowany (statyczny) | Stałe zasady projektu (budżet ≤ 5.5 KB): zakres, wykluczenia (bez VHDL, PLD, DRAM, Cache, mikrokodu), hierarchia źródeł i zasady dydaktyczne. |
-| `szablony/` | Trackowany (wzory) | Czyste wzory: `profil.md`, `plan_nauki.md`, `bledy_do_powtorki.md` (kopiowane automatycznie raz do `postep/` przy pierwszym starcie). |
-| `postep/` | **Ignorowany (Twój stan)** | Twój prywatny `profil.md`, `plan_nauki.md` (snapshot + checkboxy) i `bledy_do_powtorki.md` (*spaced retrieval* `+1d/+3d/+7d`). |
-| `materialy/` | PDF-y ignorowane | `zakres1.md`, `zakres2.md` oraz pliki PDF wykładowe/ćwiczeniowe (tylko do odczytu — chronione hookiem). |
-| `notatki/` | Trackowany | 4 kompendia (`01..04`: Liczniki/zegary, Automaty + wielowejściowe/ROM, ASM/RTL, SRAM + czasy cykli) oraz `indeks_slajdow.md`. |
-| `zadania/` | Próbne/zdjęcia ignorowane | `01_zestaw_startowy.md` (9 zadań), `01_klucz_odpowiedzi.md` (chroniony przed spoilerem), `dzienne/` na zdjęcia z kartki. |
-| `narzedzia/` | Trackowany | `pdf_slajd.swift` (macOS), `pdf_slajd.py` (cross-platform), `check_projekt.py` oraz **3 symulatory HTML** (otwórz w przeglądarce):<br>• `symulator_automatow.html` (U2/UZ/NKB + `ROM1`/`ROM2` i wariant 2),<br>• `trener_redukcji.html` (tablica równoważności + propagacja `X1 → X2 → X3`),<br>• `kalkulator_sram.html` (macierz SRAM, `GCS'`, przeplot i klikane własne linie do demuxa). |
-| `.agents/hooks.json` | Trackowany | `SessionStart` + `/btw`-safe `PreInvocation` (auto-bootstrap `postep/` + wstrzykiwanie profilu/snapshotu/błędów) oraz `PreToolUse` blokujący pełne PDF-y i zapis w `materialy/`. |
-| `.agents/rules/` | Trackowany | 3 reguły: automatyczny zapis w `postep/`, weryfikacja obliczeń w `python3`, higiena zadań/zdjęć. |
-| `.agents/skills/` | Trackowany | 5 trybów: `/trener-ptc`, `/sprawdz-kartke`, `/sprawdz-kolokwium`, `/wizualizator-ptc`, `/pdf-materialy`. |
+| Co wpisać w czacie | Co się stanie |
+| :--- | :--- |
+| **`dalej`** | **Codzienny start w nowym czacie:** 3-linijkowy status → 1 krótkie pytanie rozgrzewkowe ze starszego bloku (*interleaving*) → dzisiejszy krok z Twojego planu. |
+| **`status`** | Szybki dashboard gotowości przeliczony na punkty egzaminacyjne (`X / 30 pkt`) + lista zaległych powtórek z `postep/bledy_do_powtorki.md`. |
+| **Wklej zdjęcie (`Cmd+V`)** lub napisz **`sprawdź najnowsze`** | Uruchamia `/sprawdz-kartke`: bierze wklejone zdjęcie lub najnowszy plik z `zadania/dzienne/` (automatycznie konwertuje `.HEIC` z iPhone'a na macOS), najpierw wypisuje co odczytał z pisma, a potem wskazuje błędy bez dawania od razu gotowca. |
+| **`/sprawdz-kolokwium`** | Generuje pełny próbny arkusz (**1,5 h = 90 min**, **30 pkt**, 4 zadania), pyta czy uruchomić wbudowany timer (przypomnienie po 75 min + koniec po 90 min), a po oddaniu surowo ocenia punkt po punkcie. |
+| **`ściąga`** | Na dzień przed kolokwium (14.01) generuje w `postep/sciaga_przed_kolokwium.md` 1-stronicową kartę z **Twoich własnych błędów** + kluczowych wzorów. |
+| **`sprawdź aktualizacje`** | Robi `git fetch`, streszcza nowości z GitHuba w 2–3 punktach i pobiera je czystym `git pull --ff-only` bez ruszania `postep/`. |
+| **`/trener-ptc`** | Tryb korepetytora sokratejskiego + 10-minutowe sprinty ze schematycznych tematów (zegar BCD, redukcja, przeplot SRAM). |
+| **`/pdf-materialy`** | Podgląd pojedynczego slajdu dr. Walkowiaka (tekst albo 1 obrazek PNG schematu) zamiast marnowania tokenów na cały PDF. |
 
 ---
 
-## 6. Codzienna praca — ściąga
+## Centrum symulatorów i stoper 1,5 h (`narzedzia/index.html`)
 
-- **1 czat = 1 blok lub 1 kolokwium próbne.** Stan w `postep/` zapisuje się automatycznie po każdym domkniętym kroku (nie trzeba pisać „kończymy na dziś”).
-- **Zasada „najpierw Twoja próba” + rozgrzewka *interleaving*:** agent nie daje gotowca przed Twoją próbą i na starcie nowej sesji wrzuca 1 szybkie pytanie ze starszego bloku lub `postep/bledy_do_powtorki.md`.
-- **Rysowanie na kartce:** zdjęcia pionowo, wykadrowane do rysunku → wrzuć do `zadania/dzienne/` (np. `b1_zegar.jpg`) i wywołaj `/sprawdz-kartke`.
-- **Dobór modelu:** lżejszy model do szybkich powtórek; mocniejszy do zdjęć schematów, trudnych zadań ASM/redukcji i próbnych kolokwiów.
+Otwórz plik **`narzedzia/index.html`** w przeglądarce — masz tam w jednej zakładce:
+- **Stoper egzaminacyjny `90:00` (1,5 h)** z podziałem faz na 4 zadania (`15 + 22 + 28 + 15 min` + `10 min` na sprawdzenie) i sygnałem ostrzegawczym na 15 min przed końcem, plus presety **`10:00` (sprint)** i **`02:00` (rozgrzewka)**.
+- **3 interaktywne symulatory (działają offline, zero bibliotek):**
+  1. `symulator_automatow.html` — automaty z wykładu krok po kroku (U2/UZ/NKB + tabele `ROM1`/`ROM2` i wariant 2 ze slajdu 39),
+  2. `trener_redukcji.html` — klikana tablica równoważności (4 przykłady z wykładu i zestawu + animacja propagacji `X1 → X2 → X3`),
+  3. `kalkulator_sram.html` — macierz SRAM, przełącznik `GCS'` (stan `Z`), przeplot oraz własne klikane przypisanie linii do demuxa.
+- **Checklistę ostatnich 10 minut kolokwium** (najczęstsze pułapki punktowe dr. Walkowiaka).
 
-### Gotowe komendy (skille) i przykładowe prompty
-- `/trener-ptc` — nauka sokratejska krok po kroku + 8-minutowe sprinty pod tempo kolokwium (43 min):
-  > *„Uruchom `/trener-ptc` — przeróbmy Blok 1 (zegar obcej planety w BCD) i daj mi 8-minutowy sprint na kartce.”*
-- `/sprawdz-kartke` — ocena zdjęcia z kartki (najpierw transkrypcja pisma, dopiero potem błędy):
-  > *„Wrzuciłem `zadania/dzienne/b1_zegar.jpg` — sprawdź przez `/sprawdz-kartke`.”*
-- `/sprawdz-kolokwium` — symulacja pełnego arkusza (43 min, 30 pkt, 4 zadania) z surową oceną:
-  > *„Uruchom `/sprawdz-kolokwium` — wygeneruj próbne kolokwium na 30 pkt.”*
-- `/pdf-materialy` — podgląd 1 konkretnego slajdu dr. Walkowiaka bez zapychania kontekstu:
-  > *„Pokaż mi przez `/pdf-materialy` schemat synchronicznego zegara BCD ze slajdów z ćwiczeń.”*
-- `/wizualizator-ptc` — otwieranie gotowych symulatorów z `narzedzia/` lub generowanie nowych.
+---
 
-### Sanity-check projektu
+## 4 zasady skutecznej i taniej nauki
+
+1. **Nowy temat = nowy czat + słowo `dalej`.** Historia długiego czatu rośnie z każdą turą i zjada limit; nowy czat dzięki hookowi od razu wie, gdzie skończyłeś.
+2. **Dobieraj model pod zadanie:** lżejszy model do powtórek teorii i fiszek; mocniejszy do sprawdzania zdjęć z kartki, trudnych zadań ASM/redukcji i pełnych kolokwiów próbnych.
+3. **Zawsze spróbuj sam przed podpowiedzią:** agent nie odda gotowca przed Twoją próbą (badania pokazują, że bierne czytanie gotowych rozwiązań od AI obniża wynik na samodzielnym egzaminie).
+4. **Rysuj na kartce długopisem:** na kolokwium nie ma myszki ani `Ctrl+Z` — wrzucaj zdjęcia z kartki (wklej `Cmd+V` lub zrzuć do `zadania/dzienne/`).
+
+---
+
+## Struktura projektu (dla zaawansowanych)
+
+| Ścieżka | W Git? | Zawartość |
+| :--- | :---: | :--- |
+| `GEMINI.md` | Trackowany | Stałe zasady projektu (≤ 5.5 KB): zakres, wykluczenia, komendy i hierarchia źródeł. Nigdy nieedytowany podczas nauki. |
+| `szablony/` | Trackowany | Czyste wzory (`profil.md`, `plan_nauki.md`, `bledy_do_powtorki.md`) kopiowane automatycznie raz do `postep/`. |
+| `postep/` | **Ignorowany** | Twój prywatny profil, plan, dziennik błędów (`+1d/+3d/+7d`) i wygenerowana `sciaga_przed_kolokwium.md`. |
+| `materialy/` | PDF ignorowane | `zakres1.md`, `zakres2.md` oraz PDF-y wykładowe/ćwiczeniowe (tylko do odczytu — chronione hookiem). |
+| `notatki/` | Trackowany | 4 kompendia (`01..04`) oraz `indeks_slajdow.md` (mapa slajdów w zakresie cz. 2). |
+| `zadania/` | Próbne/zdjęcia ignorowane | `01_zestaw_startowy.md` (9 zadań), `01_klucz_odpowiedzi.md` (chroniony przed spoilerem), `dzienne/` na zdjęcia. |
+| `narzedzia/` | Trackowany | `index.html` (hub + stoper 1,5 h), 3 symulatory HTML, `pdf_slajd.swift` (macOS), `pdf_slajd.py` (cross-platform), `check_projekt.py`. |
+| `.agents/` | Trackowany | `hooks.json` (`SessionStart` + `/btw`-safe `PreInvocation` + `PreToolUse`), 3 reguły i 6 skilli (`/start`, `/trener-ptc`, `/sprawdz-kartke`, `/sprawdz-kolokwium`, `/pdf-materialy`, `/wizualizator-ptc`). |
+
+Szybki test poprawności środowiska w dowolnym momencie:
 ```bash
 python3 narzedzia/check_projekt.py
 ```
