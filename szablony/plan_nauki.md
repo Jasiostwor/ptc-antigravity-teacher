@@ -7,6 +7,7 @@
 - **Ostatnio ukończone:** brak (świeży start — wpisz `/plan` + `start` w pierwszym czacie).
 - **Gotowość (szacunek):** `0/70 pkt` (Blok 1: 0/15 | Blok 2: 0/20 | Blok 3: 0/20 | Blok 4: 0/15).
 - **Następny krok:** Onboarding + personalizacja planu (`/start`), potem Faza 1 (Blok 1 lub Blok 4).
+- **Plan na kolejny dzień:** uzupełni się po onboardingu (przy szybszym tempie kolejne dni robocze przesuwają się w górę, a zyskany dzień staje się buforem).
 - **Aktywne pułapki do pilnowania:** do uzupełnienia po onboardingu.
 
 ---
