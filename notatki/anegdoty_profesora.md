@@ -9,7 +9,7 @@
 ## Baza zweryfikowanych anegdot
 1. *„Jest węgiel, jest pelet, ale zapałki nie zastąpisz.”*
 2. *„Proszę pana, jesteśmy w Polsce i tu mówi się po polsku.”*
-3. *„Czasami nie wiemy jak wybudować dom, kupić samochód albo zrobić zupę, ale jak rozłożymy to na elementy proste to już wiemy.”*
+3. *„Czasami nie wiemy jak wybudować dom, kupić auto albo zrobić zupę, ale jak rozłożymy to na elementy proste to wiemy.”*
 4. *„Innych elementów będziemy potrzebować do wybudowania domu niż wybudowania wałka do ciasta.”*
 
 ---
