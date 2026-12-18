@@ -53,15 +53,10 @@ def extract_profile() -> str:
     prof_path = os.path.join(PROJECT_ROOT, "postep", "profil.md")
     if not os.path.isfile(prof_path):
         return ""
-    lines = []
     with open(prof_path, "r", encoding="utf-8") as f:
-        for line in f:
-            s = line.strip()
-            if s:
-                lines.append(s)
-            if len(lines) >= 15:
-                break
-    return "\n".join(lines)
+        raw_lines = [line.strip() for line in f if line.strip()]
+    limit = 15 if any("[DO UZUPEŁNIENIA NA STARCIE]" in l for l in raw_lines) else 6
+    return "\n".join(raw_lines[:limit])
 
 
 def extract_snapshot() -> str:

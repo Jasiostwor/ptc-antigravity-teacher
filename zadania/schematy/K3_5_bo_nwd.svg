@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 480" width="580" height="480">
+  <rect width="580" height="480" fill="#ffffff" rx="8"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arrDim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; fill: #0f172a; }
+      .lbl { font-size: 14px; font-weight: 600; }
+      .lbl-sm { font-size: 12px; font-weight: 600; }
+      .lbl-xs { font-size: 11px; fill: #334155; }
+      .title { font-size: 15px; font-weight: 700; }
+      .wire { fill: none; stroke: #1e293b; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+      .wire-blue { fill: none; stroke: #1d4ed8; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+      .box { fill: #f8fafc; stroke: #1e293b; stroke-width: 2; }
+      .mux { fill: #f1f5f9; stroke: #1e293b; stroke-width: 2; }
+      .dot { fill: #1e293b; }
+      .dim { fill: none; stroke: #475569; stroke-width: 1.3; }
+      .dash { fill: none; stroke: #94a3b8; stroke-width: 1; stroke-dasharray: 4 3; }
+    </style>
+  </defs>
+
+  <!-- L1, L2 inputs into top of multiplekser -->
+  <text x="315" y="42" class="lbl" text-anchor="middle">L1, L2</text>
+  <line x1="258" y1="30" x2="258" y2="122" class="wire"/>
+  <line x1="292" y1="30" x2="292" y2="122" class="wire"/>
+  <text x="239" y="114" class="lbl-xs">10</text>
+  <text x="298" y="114" class="lbl-xs">11</text>
+
+  <!-- U2/NKB box -->
+  <rect x="120" y="54" width="90" height="34" class="box"/>
+  <text x="165" y="76" class="lbl-sm" text-anchor="middle">U2/NKB</text>
+  <line x1="165" y1="88" x2="165" y2="122" class="wire"/>
+  <text x="150" y="114" class="lbl-xs">00</text>
+
+  <!-- Multiplekser -->
+  <rect x="148" y="122" width="166" height="44" class="mux"/>
+  <text x="231" y="149" class="lbl" text-anchor="middle">multiplekser</text>
+
+  <!-- Output of multiplekser -> rejestr1 & rejestr2 -->
+  <line x1="231" y1="166" x2="231" y2="196" class="wire"/>
+  <line x1="165" y1="196" x2="296" y2="196" class="wire"/>
+  <line x1="165" y1="196" x2="165" y2="216" class="wire"/>
+  <line x1="296" y1="196" x2="296" y2="216" class="wire"/>
+
+  <rect x="115" y="216" width="100" height="36" class="box"/>
+  <text x="165" y="239" class="lbl-sm" text-anchor="middle">rejestr1</text>
+  <rect x="246" y="216" width="100" height="36" class="box"/>
+  <text x="296" y="239" class="lbl-sm" text-anchor="middle">rejestr2</text>
+
+  <!-- rejestr1 (+), rejestr2 (-) -> subtraktor -->
+  <line x1="165" y1="252" x2="165" y2="292" class="wire"/>
+  <line x1="268" y1="252" x2="268" y2="292" class="wire"/>
+  <rect x="140" y="292" width="150" height="44" class="box"/>
+  <text x="215" y="319" class="lbl" text-anchor="middle">subtraktor</text>
+  <text x="154" y="308" class="lbl-xs">+</text>
+  <text x="275" y="308" class="lbl-xs">−</text>
+
+  <!-- Subtraktor output -> wyjście, feedback loops, NB, NOR -->
+  <line x1="215" y1="336" x2="215" y2="416" class="wire" marker-end="url(#arr)"/>
+  <text x="215" y="438" class="title" text-anchor="middle">wyjście</text>
+
+  <!-- Main horizontal output rail -->
+  <circle cx="215" cy="384" r="3.5" class="dot"/>
+  <line x1="58" y1="384" x2="405" y2="384" class="wire"/>
+
+  <!-- Left feedback up to U2/NKB (00) -->
+  <polyline points="58,384 58,28 165,28 165,54" class="wire"/>
+
+  <!-- Second feedback up to multiplekser[01] -->
+  <circle cx="90" cy="384" r="3.2" class="dot"/>
+  <polyline points="90,384 90,36 226,36 226,122" class="wire"/>
+  <text x="210" y="114" class="lbl-xs">01</text>
+
+  <!-- Najstarszy bit - NB tapped from output rail going up-right -->
+  <circle cx="348" cy="384" r="3.2" class="dot"/>
+  <polyline points="348,384 348,312 480,312" class="wire"/>
+  <text x="415" y="302" class="lbl-sm" text-anchor="middle">Najstarszy bit - NB</text>
+
+  <!-- NOR gate -> ZERO -->
+  <rect x="405" y="346" width="54" height="74" class="box"/>
+  <text x="432" y="388" class="lbl-sm" text-anchor="middle">NOR</text>
+  <line x1="459" y1="384" x2="540" y2="384" class="wire"/>
+  <text x="502" y="408" class="title" text-anchor="middle">ZERO</text>
+
+  <text x="290" y="468" class="lbl-xs" text-anchor="middle">Rejestry posiadają wejścia zgody na ładowanie (LE1, LE2) i zgody na reset (RST1, RST2)</text>
+
+</svg>

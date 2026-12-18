@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cichy sanity-check projektu ptc-antigravity-teacher (budżet kontekstu, szablony/postep, LaTeX, hooki, HTML, materialy/)."""
+"""Cichy sanity-check projektu ptc-antigravity-teacher (budżet kontekstu, szablony/postep, LaTeX, SVG 1:1, anonimizacja, hooki, HTML, materialy/)."""
 
 import glob
 import json
@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 errors = []
@@ -100,7 +101,43 @@ if shutil.which("node"):
             if res.returncode != 0:
                 errors.append(f"Błąd JS w {os.path.relpath(hf, ROOT)} (script {idx}): {res.stderr.strip()}")
 
-# 6. Integralność materialy/ (zakres1/2 + PDF-y cz. 2)
+# 6. Poprawność XML schematów 1:1 (zadania/schematy/*.svg) i referencji w banku kolokwiów
+svg_files = sorted(glob.glob(os.path.join(ROOT, "zadania", "schematy", "*.svg")))
+if not svg_files:
+    errors.append("Brak schematów SVG 1:1 w zadania/schematy/")
+for sf in svg_files:
+    try:
+        ET.parse(sf)
+    except Exception as e:
+        errors.append(f"Błąd XML w {os.path.relpath(sf, ROOT)}: {e}")
+
+bank_path = os.path.join(ROOT, "zadania", "02_zadania_z_kolokwiow.md")
+if os.path.isfile(bank_path):
+    bank_txt = open(bank_path, "r", encoding="utf-8").read()
+    for ref in sorted(set(re.findall(r"schematy/[A-Za-z0-9_.-]+\.svg", bank_txt))):
+        if not os.path.isfile(os.path.join(ROOT, "zadania", ref)):
+            errors.append(f"Brakujący schemat SVG wskazany w 02_zadania_z_kolokwiow.md: zadania/{ref}")
+
+# 7. Strażnik pełnej anonimizacji (poza materialy/ i postep/)
+forbidden_tokens = ("walko" + "wiak", "rafa" + "ł", "rafa" + "l")
+scan_exts = (".md", ".html", ".py", ".swift", ".json", ".svg")
+skip_dirs = {".git", "materialy", "postep"}
+for dirpath, dirnames, filenames in os.walk(ROOT):
+    dirnames[:] = [d for d in dirnames if d not in skip_dirs]
+    for fn in filenames:
+        if not fn.endswith(scan_exts):
+            continue
+        full = os.path.join(dirpath, fn)
+        try:
+            low = open(full, "r", encoding="utf-8").read().lower()
+        except Exception:
+            continue
+        for tok in forbidden_tokens:
+            if tok in low:
+                errors.append(f"Naruszenie anonimizacji w {os.path.relpath(full, ROOT)} (użyj neutralnego 'profesor')")
+                break
+
+# 8. Integralność materialy/ (zakres1/2 + PDF-y cz. 2)
 mat_dir = os.path.join(ROOT, "materialy")
 pdfs = [f for f in os.listdir(mat_dir) if f.lower().endswith(".pdf")]
 ptc2_required = [
@@ -129,8 +166,8 @@ if errors:
 state_src = "postep/" if os.path.isdir(os.path.join(ROOT, "postep")) else "szablony/"
 print(
     f"OK: GEMINI.md={g_size}B, snapshot({state_src})={len(snap_lines)} linii, "
-    f"{len(md_files)} plikow .md czystych, {len(html_files)} HTML OK, "
-    f"{len(pdfs)} PDF w materialy/, hooks.json OK."
+    f"{len(md_files)} plikow .md czystych, {len(svg_files)} SVG 1:1 OK, "
+    f"{len(html_files)} HTML OK, anonimizacja OK, {len(pdfs)} PDF w materialy/, hooks.json OK."
 )
 for w in warnings:
     print(f"UWAGA: {w}")

@@ -69,6 +69,7 @@ Załóżmy, że mamy moduły składowe: **$M_{słów} \times W_{mod}$** i buduje
    - Moduł ma $LA_{mod} = \log_2(M_{słów})$ linii adresowych.
    - Pamięć docelowa ma $LA_{doc} = \log_2(T_{słów})$ linii adresowych.
    - Różnica $k = LA_{doc} - LA_{mod} = \log_2(K_{gl})$ to **liczba linii sterujących demultiplekserem** (selektorem 1 z $K_{gl}$)!
+   - **UWAGA NA PUŁAPKĘ Z KOLOKWIUM (`22.01.2021`):** Demultiplekser wybiera **bank** ($K_{gl}$), a **NIE** pojedynczy układ ($N = K_{szer} \times K_{gl}$)! Np. przy 128 modułach (`32 banki × 4 moduły na słowo 4-bitowe`) demux potrzebuje $\log_2(32) = \mathbf{5}$ linii adresowych (nie $\log_2(128) = 7$!).
 
 ### Krok 2: Jak połączyć (schemat)
 1. **Wydłużanie słowa (połączenie równoległe — jeden bank z $K_{szer}$ układów):**

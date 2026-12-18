@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Przeglądarka Schematów Egzaminacyjnych 1:1 — PTC cz. 2</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 22px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.5; max-width: 1120px; margin-inline: auto;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; color: var(--accent); }
+    .sub { color: var(--muted); margin-bottom: 16px; font-size: 0.92rem; }
+    .toolbar {
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+      margin-bottom: 18px; background: var(--card); border: 1px solid var(--border);
+      padding: 12px 14px; border-radius: 12px;
+    }
+    select, button {
+      padding: 8px 12px; border-radius: 8px; font-size: 0.88rem;
+    }
+    select {
+      background: #0f172a; color: var(--text); border: 1px solid var(--border);
+      flex: 1; min-width: 260px;
+    }
+    button { border: none; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-muted { background: #334155; color: var(--text); }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 18px;
+      break-inside: avoid;
+    }
+    .card-hdr {
+      display: flex; justify-content: space-between; align-items: baseline;
+      gap: 10px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 12px;
+    }
+    .card-hdr h2 { margin: 0; font-size: 1.08rem; color: #f8fafc; }
+    .tag {
+      font-size: 0.76rem; font-weight: 700; padding: 2px 9px;
+      border-radius: 999px; background: #0ea5e922; color: var(--accent);
+    }
+    .prompt { font-size: 0.9rem; color: #cbd5e1; margin-bottom: 14px; }
+    .svg-box {
+      background: #ffffff; border-radius: 10px; padding: 12px;
+      text-align: center; border: 1px solid #cbd5e1; overflow-x: auto;
+    }
+    .svg-box img { max-width: 100%; height: auto; display: inline-block; }
+    .hide-prompts .prompt { display: none; }
+    @media print {
+      body { background: #ffffff; color: #0f172a; padding: 0; max-width: none; }
+      .toolbar, .no-print { display: none !important; }
+      .card { background: #ffffff; border: 1px solid #94a3b8; page-break-inside: avoid; }
+      .card-hdr h2 { color: #0f172a; }
+      .prompt { color: #1e293b; }
+      .svg-box { border: none; padding: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <h1 class="no-print">Przeglądarka Schematów Egzaminacyjnych 1:1 (PTC cz. 2)</h1>
+  <div class="sub no-print">Wektorowe odwzorowania 1:1 oryginalnych schematów BO, diagramów ASM i wykresów czasowych SRAM z poleceń kolokwialnych (2021–2026) — gotowe do rozwiązywania na kartce lub druku.</div>
+
+  <div class="toolbar">
+    <select id="filterSelect">
+      <option value="all" selected>Pokaż wszystkie 9 schematów (2021–2026)</option>
+    </select>
+    <button class="btn-muted" id="togglePromptBtn">Tryb czystego schematu (ukryj treść)</button>
+    <button class="btn-green" id="printBtn">Drukuj / Zapisz PDF</button>
+    <a href="./index.html" style="text-decoration:none;"><button class="btn-primary" type="button">← Centrum narzędzi</button></a>
+  </div>
+
+  <div id="container"></div>
+
+<script>
+const ITEMS = [
+  {
+    id: "K3.1",
+    tag: "Blok 3 • 16.01.2026 W1/W2 • 35 pkt",
+    title: "K3.1 — Uniwersalny BO z mnożarką A*B (Z^Z oraz 2^Z)",
+    svg: "../zadania/schematy/K3_1_bo_mnozenie.svg",
+    prompt: "Oblicz Z^Z (W1, 0^0=1) lub 2^Z (W2, 2^0=1) dla Z >= 0. Start na START=1, wynik w R1, READY=1 w osobnym stanie ostatnim. Wymagane: sieć działań z sygnałami, minimalny ASM oraz test dla Z=0 i Z=3."
+  },
+  {
+    id: "K3.2",
+    tag: "Blok 3 • 16.01.2026 W1/W2 • 10 pkt",
+    title: "K3.2 — Gotowy diagram ASM (podział na 3 lub 5 stanów, 1 z N + ROM)",
+    svg: "../zadania/schematy/K3_2_asm_stany.svg",
+    prompt: "Wyodrębnij dokładnie 3 stany (W1) lub 5 stanów (W2) zgodnie z zasadą ze slajdu 26 (zakaz powtarzania tego samego sygnału w prostokącie/rombie/owalu jednego stanu). Wyznacz wzbudzenia D w kodzie 1 z N, wyjścia A, B, C oraz rozmiar pamięci ROM."
+  },
+  {
+    id: "K3.3",
+    tag: "Blok 3 • 10.02.2026 • 20 pkt",
+    title: "K3.3 — Uniwersalny BO z sumatorem A+B (Suma N liczb z READY i END)",
+    svg: "../zadania/schematy/K3_3_bo_sumowanie.svg",
+    prompt: "START=1 sygnalizuje N na Wejście. Przed pobraniem każdej kolejnej liczby układ w stanie wcześniejszym wystawia READY=1. Wynik w R1, w osobnym stanie ostatnim END=1. Test dla N=1 oraz 3, 1, 2, 3."
+  },
+  {
+    id: "K3.4a",
+    tag: "Blok 3 • 08.02.2024 • 6 pkt",
+    title: "K3.4 (cz. 1) — BO ze SHR i sumatorem (Średnia całkowita 4 liczb w R1)",
+    svg: "../zadania/schematy/K3_4a_bo_srednia.svg",
+    prompt: "W rejestrach R1..R4 znajdują się 4 liczby (każdy rejestr ma LEi, SHRi, SHLi). Zaprojektuj diagram ASM obliczający w R1 średnią całkowitą tych 4 liczb (podaj wektory M0, M1, M2) oraz określ czas realizacji w taktach."
+  },
+  {
+    id: "K3.4b",
+    tag: "Blok 3 • 26.02.2026 • 10 pkt",
+    title: "K3.4 (cz. 2) — BO z komparatorem (Minimum wpisane do R1, R2, R3)",
+    svg: "../zadania/schematy/K3_4b_bo_minimum.svg",
+    prompt: "W R1, R2, R3 znajdują się 3 liczby (pomocniczy Rx; zapis LR1..LRX). Zaprojektuj diagram ASM wpisujący najmniejszą z nich do wszystkich R1, R2, R3 oraz obok każdego stanu (po prawej) opisz oczekiwany efekt."
+  },
+  {
+    id: "K3.5",
+    tag: "Blok 3 • 20.02.2024 • 5 pkt",
+    title: "K3.5 — BO dla NWD(a, b) z transkoderem U2/NKB i wyjściem na subtraktorze",
+    svg: "../zadania/schematy/K3_5_bo_nwd.svg",
+    prompt: "Narysuj sieć działań, diagram ASM dla NWD(a, b) oraz przeprowadź symulację od podania 77 i 35 do uzyskania wyniku 7 na wyjściu (uwaga: wyjście jest na subtraktorze R1 - R2, a rejestry mają wejścia RST!)."
+  },
+  {
+    id: "K3.6",
+    tag: "Blok 3 • 22.01.2021 A/B • 2×14 pkt",
+    title: "K3.6 — 2-stanowy diagram ASM Moore'a (A, B:Z)",
+    svg: "../zadania/schematy/K3_6_asm_moore_ab.svg",
+    prompt: "1) Wyznacz równania DA, DB i Z w kodzie 1 z N. 2) Po sygnale RESET dla X=110010 i Y=010011 podaj 7-znakową odpowiedź na wyjściu Z (0, 1 lub U)."
+  },
+  {
+    id: "K3.7",
+    tag: "Blok 3 • 22.01.2021 B • 14 pkt",
+    title: "K3.7 — 3-stanowy diagram ASM Mealy'ego (owale Z)",
+    svg: "../zadania/schematy/K3_7_asm_mealy_zmiana.svg",
+    prompt: "Po sygnale RESET na wejściu podano X=110010. Podaj 6-znakową odpowiedź na wyjściu Z (0, 1 lub U) i wyjaśnij różnicę długości ciągu względem K3.6."
+  },
+  {
+    id: "K4.2",
+    tag: "Blok 4 • Egzamin 2026 s. 2",
+    title: "K4.2 — Wykresy czasowe cyklu odczytu i zapisu pamięci SRAM",
+    svg: "../zadania/schematy/K4_2_sram_czasy.svg",
+    prompt: "Parametry: tAA=10ns, tACS=17ns, tDW=8ns, tAW=10ns, tCW=10ns, tWP=10ns. A) Odczyt: adres 4ns po CS' — kiedy dane? B) Zapis: WE'=0 przez 10ns, adres 5ns po CS'/WE', dane 5ns po adresie — czy poprawny? C) Kiedy najwcześniej poprawny zapis?"
+  }
+];
+
+const filterSelect = document.getElementById("filterSelect");
+const container = document.getElementById("container");
+const toggleBtn = document.getElementById("togglePromptBtn");
+
+for (const it of ITEMS) {
+  const opt = document.createElement("option");
+  opt.value = it.id;
+  opt.textContent = `${it.id} — ${it.title.replace(it.id + " — ", "")}`;
+  filterSelect.appendChild(opt);
+}
+
+function render(selectedId) {
+  container.innerHTML = "";
+  const list = selectedId === "all" ? ITEMS : ITEMS.filter(x => x.id === selectedId);
+  for (const it of list) {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.id = it.id;
+    card.innerHTML = `
+      <div class="card-hdr">
+        <h2>${it.title}</h2>
+        <span class="tag">${it.tag}</span>
+      </div>
+      <div class="prompt">${it.prompt}</div>
+      <div class="svg-box"><img src="${it.svg}" alt="${it.title}" /></div>
+    `;
+    container.appendChild(card);
+  }
+}
+
+filterSelect.addEventListener("change", () => render(filterSelect.value));
+toggleBtn.addEventListener("click", () => {
+  document.body.classList.toggle("hide-prompts");
+  toggleBtn.textContent = document.body.classList.contains("hide-prompts")
+    ? "Pokaż treść poleceń"
+    : "Tryb czystego schematu (ukryj treść)";
+});
+document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+// Support deep link e.g. zadania_graficzne.html#K3.5
+const hashId = decodeURIComponent((location.hash || "").replace(/^#/, ""));
+if (ITEMS.some(x => x.id === hashId)) {
+  filterSelect.value = hashId;
+  render(hashId);
+} else {
+  render("all");
+}
+</script>
+</body>
+</html>

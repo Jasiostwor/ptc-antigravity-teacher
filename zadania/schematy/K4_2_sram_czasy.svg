@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 560" width="740" height="560">
+  <rect width="740" height="560" fill="#ffffff" rx="8"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arrDim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; fill: #0f172a; }
+      .lbl { font-size: 14px; font-weight: 600; }
+      .lbl-sm { font-size: 12px; font-weight: 600; }
+      .lbl-xs { font-size: 11px; fill: #334155; }
+      .title { font-size: 15px; font-weight: 700; }
+      .wire { fill: none; stroke: #1e293b; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+      .wire-blue { fill: none; stroke: #1d4ed8; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+      .box { fill: #f8fafc; stroke: #1e293b; stroke-width: 2; }
+      .mux { fill: #f1f5f9; stroke: #1e293b; stroke-width: 2; }
+      .dot { fill: #1e293b; }
+      .dim { fill: none; stroke: #475569; stroke-width: 1.3; }
+      .dash { fill: none; stroke: #94a3b8; stroke-width: 1; stroke-dasharray: 4 3; }
+    </style>
+  </defs>
+
+  <!-- SECTION A: CYKL ODCZYTU -->
+  <text x="20" y="26" class="title">(a) Cykl odczytu pamięci statycznej SRAM (WE' = 1)</text>
+  <!-- Vertical guides -->
+  <line x1="185" y1="40" x2="185" y2="236" class="dash"/>
+  <line x1="270" y1="90" x2="270" y2="236" class="dash"/>
+  <line x1="365" y1="150" x2="365" y2="236" class="dash"/>
+  <line x1="415" y1="70" x2="415" y2="236" class="dash"/>
+  <line x1="470" y1="90" x2="470" y2="236" class="dash"/>
+  <line x1="495" y1="40" x2="495" y2="236" class="dash"/>
+  <line x1="620" y1="165" x2="620" y2="236" class="dash"/>
+
+  <!-- tRC -->
+  <line x1="185" y1="46" x2="495" y2="46" class="dim" marker-start="url(#arrDim)" marker-end="url(#arrDim)"/>
+  <text x="340" y="42" class="lbl-sm" text-anchor="middle">tRC</text>
+  <!-- Adres -->
+  <text x="20" y="72" class="lbl-sm">Adres</text>
+  <polyline points="110,58 178,58 192,76 488,76 502,58 680,58" class="wire"/>
+  <polyline points="110,76 178,76 192,58 488,58 502,76 680,76" class="wire"/>
+
+  <!-- tAA -->
+  <line x1="185" y1="92" x2="415" y2="92" class="dim" marker-start="url(#arrDim)" marker-end="url(#arrDim)"/>
+  <text x="300" y="88" class="lbl-sm" text-anchor="middle">tAA</text>
+  <!-- OE' -->
+  <text x="20" y="118" class="lbl-sm">OE'</text>
+  <polyline points="110,104 264,104 276,124 464,124 476,104 680,104" class="wire"/>
+  <line x1="110" y1="124" x2="264" y2="124" class="dash"/>
+  <line x1="476" y1="124" x2="680" y2="124" class="dash"/>
+
+  <!-- tOE & tOH -->
+  <line x1="270" y1="140" x2="415" y2="140" class="dim" marker-start="url(#arrDim)" marker-end="url(#arrDim)"/>
+  <text x="342" y="136" class="lbl-sm" text-anchor="middle">tOE</text>
+  <line x1="495" y1="140" x2="620" y2="140" class="dim" marker-start="url(#arrDim)" marker-end="url(#arrDim)"/>
+  <text x="558" y="136" class="lbl-sm" text-anchor="middle">tOH</text>
+
+  <!-- CS' -->
+  <text x="20" y="166" class="lbl-sm">CS'</text>
+  <polyline points="110,152 179,152 191,172 444,172 456,152 680,152" class="wire"/>
+  <line x1="110" y1="172" x2="179" y2="172" class="dash"/>
+  <line x1="456" y1="172" x2="680" y2="172" class="dash"/>
+
+  <!-- tACS, tOLZ, tOHZ/tCHZ -->
+  <line x1="185" y1="188" x2="415" y2="188" class="dim" marker-start="url(#arrDim)" marker-end="url(#arrDim)"/>
+  <text x="300" y="184" class="lbl-sm" text-anchor="middle">tACS</text>
+  <line x1="450" y1="188" x2="620" y2="188" class="dim" marker-start="url(#arrDim)" marker-end="url(#arrDim)"/>
+  <text x="535" y="184" class="lbl-xs" text-anchor="middle">tCHZ / tOHZ</text>
+
+  <!-- Dane wyjsciowe -->
+  <text x="20" y="220" class="lbl-sm">Dane wyj.</text>
+  <line x1="110" y1="216" x2="365" y2="216" class="wire"/>
+  <polyline points="365,216 376,204 406,204 420,228 612,228 624,216 680,216" class="wire"/>
+  <polyline points="365,216 376,228 406,228 420,204 612,204 624,216" class="wire"/>
+  <text x="515" y="220" class="lbl-xs" text-anchor="middle">Ważne dane</text>
+  <text x="235" y="210" class="lbl-xs" text-anchor="middle">Wys. imp. (Z)</text>
+
+  <!-- DIVIDER -->
+  <line x1="20" y1="262" x2="720" y2="262" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- SECTION B: CYKL ZAPISU -->
+  <text x="20" y="288" class="title">(b) Cykl zapisu pamięci statycznej SRAM (zapis na zboczu narastającym CS' + WE')</text>
+  <!-- Vertical guides -->
+  <line x1="170" y1="302" x2="170" y2="532" class="dash"/>
+  <line x1="305" y1="348" x2="305" y2="532" class="dash"/>
+  <line x1="405" y1="456" x2="405" y2="532" class="dash"/>
+  <line x1="510" y1="322" x2="510" y2="532" class="dash"/>
+  <line x1="560" y1="456" x2="560" y2="532" class="dash"/>
+  <line x1="610" y1="302" x2="610" y2="532" class="dash"/>
+
+  <!-- tWC -->
+  <line x1="170" y1="308" x2="610" y2="308" class="dim" marker-start="url(#arrDim)" marker-end="url(#arrDim)"/>
+  <text x="390" y="304" class="lbl-sm" text-anchor="middle">tWC</text>
+  <!-- Adres -->
+  <text x="20" y="336" class="lbl-sm">Adres</text>
+  <polyline points="110,322 163,322 177,340 603,340 617,322 680,322" class="wire"/>
+  <polyline points="110,340 163,340 177,322 603,322 617,340 680,340" class="wire"/>
+
+  <!-- tAW, tAS, tCW, tWR -->
+  <line x1="170" y1="356" x2="510" y2="356" class="dim" marker-start="url(#arrDim)" marker-end="url(#arrDim)"/>
+  <text x="340" y="352" class="lbl-sm" text-anchor="middle">tAW</text>
+  <line x1="170" y1="374" x2="305" y2="374" class="dim" marker-start="url(#arrDim)" marker-end="url(#arrDim)"/>
+  <text x="238" y="370" class="lbl-xs" text-anchor="middle">tAS</text>
+  <line x1="305" y1="374" x2="510" y2="374" class="dim" marker-start="url(#arrDim)" marker-end="url(#arrDim)"/>
+  <text x="408" y="370" class="lbl-sm" text-anchor="middle">tCW</text>
+  <line x1="510" y1="374" x2="610" y2="374" class="dim" marker-start="url(#arrDim)" marker-end="url(#arrDim)"/>
+  <text x="560" y="370" class="lbl-xs" text-anchor="middle">tWR</text>
+
+  <!-- CS' -->
+  <text x="20" y="400" class="lbl-sm">CS'</text>
+  <polyline points="110,386 299,386 311,406 504,406 516,386 680,386" class="wire"/>
+
+  <!-- tWP -->
+  <line x1="305" y1="422" x2="510" y2="422" class="dim" marker-start="url(#arrDim)" marker-end="url(#arrDim)"/>
+  <text x="408" y="418" class="lbl-sm" text-anchor="middle">tWP</text>
+
+  <!-- WE' -->
+  <text x="20" y="446" class="lbl-sm">WE'</text>
+  <polyline points="110,432 299,432 311,452 504,452 516,432 680,432" class="wire"/>
+
+  <!-- tDW & tDH -->
+  <line x1="405" y1="470" x2="510" y2="470" class="dim" marker-start="url(#arrDim)" marker-end="url(#arrDim)"/>
+  <text x="458" y="466" class="lbl-sm" text-anchor="middle">tDW</text>
+  <line x1="510" y1="470" x2="560" y2="470" class="dim" marker-start="url(#arrDim)" marker-end="url(#arrDim)"/>
+  <text x="535" y="466" class="lbl-sm" text-anchor="middle">tDH</text>
+
+  <!-- Dane wejsciowe -->
+  <text x="20" y="500" class="lbl-sm">Dane wej.</text>
+  <polyline points="110,486 398,486 412,506 554,506 568,486 680,486" class="wire"/>
+  <polyline points="110,506 398,506 412,486 554,486 568,506 680,506" class="wire"/>
+  <text x="482" y="500" class="lbl-xs" text-anchor="middle">Ważne dane</text>
+
+  <!-- Dane wyjsciowe -->
+  <text x="20" y="534" class="lbl-sm">Dane wyj.</text>
+  <line x1="110" y1="530" x2="680" y2="530" class="wire"/>
+  <text x="395" y="524" class="lbl-xs" text-anchor="middle">Wys. imp. (Z)</text>
+
+</svg>

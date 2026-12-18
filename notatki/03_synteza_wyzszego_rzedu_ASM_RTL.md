@@ -49,6 +49,9 @@ Natomiast sygnały do układów **kombinacyjnych** (np. adres `MUX`, wybór oper
   - podległych jej **klatek decyzyjnych** (rombów) oraz
   - **klatek warunkowych** (owali) leżących na drogach wyjściowych z tych rombów.
 - **Złota zasada:** W jednym stanie NIE możesz jednocześnie zmodyfikować rejestru synchronicznego i testować jego NOWEJ wartości w tym samym takcie! Jeśli w kroku A robisz `R <- R - 1` albo `SHIFT`, a potem sprawdzasz wynik, to sprawdzenie nowego wyniku musi być w **następnym stanie** (wyjątek: gdy komparator testuje wyjście kombinacyjnego subtraktora/sumatora przed zapisem, albo gdy sprawdzasz warunek przed modyfikacją — jak `LK=1` w stanie `A3` konwertera NKB->BCD, gdzie przy `LK=1` w tym samym takcie robimy ostatni `SHIFT` i `DEC_LK`, a w nowym stanie `A4` robimy `LoadR4`!).
+- **Zasada interpretacji wyjść w DASM (kolokwium `22.01.2021`):**
+  - Brak wypisanego sygnału wyjściowego w klatce DASM oznacza jego wartość **`0`** (a nie nieznaną `U`).
+  - Jeśli wyjście leży w **prostokącie (Moore)**, to dla $n$ taktów wejścia otrzymujesz **$n+1$** wartości wyjścia (pierwszą już w stanie początkowym zaraz po `RESET`, zanim przyjdzie pierwsze zbocze `CLK`!). Jeśli wyjście leży w **owalu (Mealy)**, to dla $n$ taktów wejścia otrzymujesz dokładnie **$n$** wartości wyjścia.
 
 ---
 

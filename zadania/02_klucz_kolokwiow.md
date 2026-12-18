@@ -1,6 +1,9 @@
-# Klucz odpowiedzi — Zadania z rzeczywistych kolokwiów (2024–2026)
+# Klucz odpowiedzi — Zadania z rzeczywistych kolokwiów (2021–2026)
 
 > **Ochrona przed spoilerem:** NIE otwieraj ani nie zdradzaj tego pliku przed samodzielną próbą studenta! Wszystkie przejścia, równania, ślady i czasy zweryfikowane skryptowo w `python3`.
+>
+> **Mapa sekcji (czytaj wyłącznie bieżący blok przez `StartLine`/`EndLine`):**
+> `Blok 1 (K1.1–K1.4): L10–L61` | `Blok 2 (K2.1–K2.8): L62–L181` | `Blok 3 (K3.1–K3.8): L182–L344` | `Blok 4 (K4.1–K4.3): L345–L377`
 
 ---
 
@@ -36,6 +39,23 @@
 ### Odpowiedź K1.3 — Własności licznika z 3 przerzutników
 - **Prawdziwe:** **a)** (pierścieniowy ma $N=3$ stany: `100, 010, 001`), **b)** (Gray zmienia zawsze tylko 1 bit $\Rightarrow$ brak stanów przejściowych), **d)** (NKB na 3 bitach ma max $2^3=8$ stanów stabilnych).
 - **Fałszywe:** **c)** (`1 z N` zmienia 2 bity naraz: `1->0` i `0->1` $\Rightarrow$ **MA** stany przejściowe!), **e)** (`1 z N` na 3 przerzutnikach ma co najwyżej **3** stany stabilne, nie 8!).
+
+### Odpowiedź K1.4 (`14.01.2022`, Zad. 1, 14 pkt) — Moduł `U1` (mod 10 na T) + licznik węgla BCD (`U2`)
+1. **Układ `U1` (mod 10 na 4 przerzutnikach T z synchronicznym `RESET` aktywnym `1` i `ENABLE`):**
+   - Wspólny `CLK` (zbocze narastające) dla `Q0..Q3`.
+   - Wejścia `T`: `T0 = ENABLE`, `T1 = ENABLE * Q0`, `T2 = ENABLE * Q0 * Q1`, `T3 = ENABLE * Q0 * Q1 * Q2` (bramki AND).
+   - **Synchroniczne skracanie do mod 10 + zewnętrzny `RESET` (aktywny `1`):** stan maksymalny to `9 (1001)` (`Q3 * Q0`). Na synchroniczne wejście zerujące `SRST` wszystkich 4 przerzutników T podajemy:
+     $$SRST_{wew} = RESET + ENABLE \cdot Q_3 \cdot Q_0$$
+     *(3-wejściowa bramka AND na `(ENABLE, Q3, Q0)` + 2-wejściowa bramka OR z `RESET` — dzięki obecności `ENABLE` w iloczynie, gdy `ENABLE=0` w stanie `9`, licznik trzyma stan `9`!).*
+2. **Układ `U2` (synchroniczny licznik wydobycia węgla w BCD — 5 modułów `U1`, wspólny `CLK`):**
+   - Przeliczniki: `1 worek = 50 kg` (`K`: `00..49` → `K1` mod 10, `K10` mod 5), `1 samochód = 2 tony = 2000 kg = 40 worków` (`B`: `00..39` → `B1` mod 10, `B10` mod 4), samochody `S`: 1 cyfra (`0..9` → `S` mod 10).
+   - **Połączenia (zewnętrzny reset początkowy = `INIT`, aktywny `1`):**
+     - `K1` (jedności kg, `0..9`): `ENABLE_K1 = 1`, `RESET_K1 = INIT`. Lokalny max: `MAX_K1 = Q3_K1 * Q0_K1` (stan `9`).
+     - `K10` (dziesiątki kg, `0..4`): `ENABLE_K10 = MAX_K1`. Koniec `49 kg`: `TC_K = Q2_K10 * MAX_K1` (`K10==4` i `K1==9`). `RESET_K10 = INIT + TC_K` *(synchronicznie skraca `K10` z `4 -> 0` przy `49 -> 00`; `K1` sam zawija się `9 -> 0`!)*.
+     - `B1` (jedności worków, `0..9`): `ENABLE_B1 = TC_K`, `RESET_B1 = INIT`. Lokalny max: `MAX_B1 = Q3_B1 * Q0_B1`.
+     - `B10` (dziesiątki worków, `0..3`): `ENABLE_B10 = TC_K * MAX_B1`. Koniec `39 worków, 49 kg`: `TC_B = TC_K * MAX_B1 * Q1_B10 * Q0_B10` (`B10==3` i `B1==9` i `49 kg`). `RESET_B10 = INIT + TC_B`.
+     - `S` (samochody, `0..9`): `ENABLE_S = TC_B`, `RESET_S = INIT`.
+   - *(Uwaga: przykład `20051 kg = 10 sam., 1 worek, 1 kg` ilustruje przelicznik jednostek; na 1 cyfrze dziesiętnej `S` zlicza `0..9` i przy `20000 kg` zawija się na `0`.)*
 
 ---
 
@@ -127,6 +147,35 @@
 - **Testy:**
   - `15 (01111_ZM)`, od LSB `1,1,1,1,0`: `IDLE -> S01(0) -> S11(1) -> S11(1) -> S11(1) -> F10(1) -> L0(0) -> IDLE` $\Rightarrow$ wynik `011110_ZM = +30` (6 bitów!).
   - `-2 (1010_ZM)`, od LSB `0,1,0,1`: `IDLE -> S00(0) -> S01(0) -> S10(1) -> L1(1) -> IDLE` $\Rightarrow$ wynik `1100_ZM = -4` (4 bity!).
+
+### Odpowiedź K2.7 (`14.01.2022`, Zad. 2, 20 pkt) — Automat Moore'a `×3` w NKB (dokładnie 6 stanów)
+- **Zasada konstrukcji:** W Mealy'ego dla `×3` wystarczają 3 przeniesienia $c \in \{0, 1, 2\}$. W **Moore'a** stan musi pamiętać parę `(przeniesienie c, wyjście y)` $\Rightarrow 3 \times 2 = \mathbf{6}$ parami nierównoważnych stanów (0 par redukowalnych!):
+  - `A / 0` (`c=0, y=0`, **start**), `B / 1` (`c=0, y=1`),
+  - `C / 0` (`c=1, y=0`), `D / 1` (`c=1, y=1`),
+  - `E / 0` (`c=2, y=0`), `F / 1` (`c=2, y=1`).
+- **Tablica przejść ($S = 3x + c \Rightarrow c^+ = \lfloor S/2 \rfloor,\; y^+ = S \bmod 2$):**
+  - `A/0` i `B/1` (`c=0`): `0 -> A`, `1 -> D` (`3 -> c=1, y=1`)
+  - `C/0` i `D/1` (`c=1`): `0 -> B` (`1 -> c=0, y=1`), `1 -> E` (`4 -> c=2, y=0`)
+  - `E/0` i `F/1` (`c=2`): `0 -> C` (`2 -> c=1, y=0`), `1 -> F` (`5 -> c=2, y=1`)
+- **Testy (bity od LSB; wyjście po każdym bicie to wyjście stanu docelowego):**
+  - **`9` (`0001001`, od LSB `1,0,0,1,0,0,0`):** stany **`A D B A D B A A`** (`ADBADBAA`), wyjścia (LSB→MSB): `1,1,0,1,1,0,0` $\Rightarrow$ `0011011_2 = 27`!
+  - **`3` (`0011`, od LSB `1,1,0,0`):** stany **`A D E C B`** (`ADECB`), wyjścia (LSB→MSB): `1,0,0,1` $\Rightarrow$ `1001_2 = 9`!
+
+### Odpowiedź K2.8 (`22.01.2021 A/B`) — ROM dla Moore'a, Gray na D, Mealy pierwsza `1`
+1. **ROM dla Moore'a (5 stanów, $m=2$ wejścia, $p=4$ wyjścia):**
+   - **A) NKB:** $k = \lceil\log_2 5\rceil = 3$ przerzutniki; `ROM1` (wzbudzenia): $L_A = 3+2 = 5$, $L_D = 3$; `ROM2` (wyjścia): $L_A = 3$, $L_D = 4$ $\Rightarrow$ **`3 5 3 3 4`**.
+   - **B) `1 z N` (PUŁAPKA!):** $k = \mathbf{5}$ przerzutników; `ROM1`: $L_A = 5+2 = \mathbf{7}$, $L_D = \mathbf{5}$; `ROM2`: $L_A = \mathbf{5}$, $L_D = \mathbf{4}$ $\Rightarrow$ **`5 7 5 5 4`**.
+2. **Moore na 2 przerzutnikach D (`00 -> 01 -> 11 -> 10 -> 00` dla `X=1`, trzymanie stanu dla `X=0`; wagi malejące `QB=4, QA=2, X=1`):**
+   - `DA(QB, QA, X) = SUMA(1, 2, 3, 6)` *(dla `00,1->01`; `01,0->01`; `01,1->11`; `11,0->11`)*
+   - `DB(QB, QA, X) = SUMA(3, 4, 6, 7)` *(dla `01,1->11`; `10,0->10`; `11,0->11`; `11,1->10`)*
+3. **Mealy wykrywający pierwszą `1` od MSB (wejścia `X, Y`, wyjście `Z`, minimalnie **2 stany**: `A` przed pierwszą `1`, `B` po pierwszej `1`):**
+
+| Stan | `XY=00` | `XY=01` (koniec/reset) | `XY=10` | `XY=11` (1 i reset) |
+| :---: | :---: | :---: | :---: | :---: |
+| **`A` (start)** | `A / 0` | `A / 0` | `B / 1` *(pierwsza `1`!)* | `A / 1` *(pierwsza `1` i reset!)* |
+| **`B` (po `1`)** | `B / 0` | `A / 0` | `B / 0` | `A / 0` |
+
+*(Uwaga: jeśli na `Y=1` wejście `X` oznacza wyłącznie znak końca bez bitu danych, dla `XY=11` dopuszcza się `A / 0` lub `d` — warto to zapisać jednym zdaniem założenia.)*
 
 ---
 
@@ -239,6 +288,58 @@
   - `S2`: `(77, 35)` `[ZERO=0, NB=0: R1<-42]` $\to$ `(42, 35)` `[NB=0: R1<-7]` $\to$ `(7, 35)` `[NB=1, U2/NKB(-28)=28: R2<-28]` $\to$ `(7, 28)` `[NB=1: R2<-21]` $\to$ `(7, 21)` `[NB=1: R2<-14]` $\to$ `(7, 14)` `[NB=1: R2<-7]` $\to$ `(7, 7)` **`[ZERO=1: RST2 => R2<-0]`**
   - `S3`: `(7, 0)` $\Rightarrow$ **`wyjście = 7 - 0 = 7`**!
 
+### Odpowiedź K3.6 (`22.01.2021 A/B`, 2 × 14 pkt) — 2-stanowy ASM Moore'a (`A`, `B:Z`)
+1. **Równania `1 z N` (`QA` = stan `A`, `QB` = stan `B`):**
+   - `DA = QA * X + QB * Y`
+   - `DB = QA * X' + QB * Y'`
+   - `Z = QB`
+2. **Odpowiedź 7-znakowa `Z` dla `X = 110010`, `Y = 010011`:**
+   - **KLUCZOWA ZASADA (komentarz prowadzącego!):** Ponieważ `Z` stoi w **prostokącie** (automat **Moore'a**), wyjście zależy wyłącznie od stanu bieżącego, a w DASM **brak sygnału w klatce oznacza `0` (nie `U`!)**. Stąd przy 6 taktach wejścia dostajemy **7 wartości `Z`**: 1. wartość już po `RESET` (w stanie `A`) + 6 wartości po kolejnych zboczach!
+   - Przebieg: `RESET -> A(Z=0)` $\xrightarrow{X=1}$ `A(0)` $\xrightarrow{X=1}$ `A(0)` $\xrightarrow{X=0}$ `B(1)` $\xrightarrow{Y=0}$ `B(1)` $\xrightarrow{Y=1}$ `A(0)` $\xrightarrow{X=0}$ `B(1)`.
+   - **Wynik:** **`0001101`**.
+
+### Odpowiedź K3.7 (`22.01.2021 B`, 14 pkt) — 3-stanowy ASM Mealy'ego (detektor zmiany bitu)
+- **Funkcja układu:** Detektor zbocza / zmiany bitu na wejściu `X` (`Z=1`, gdy bieżący bit różni się od poprzedniego; dla pierwszego bitu po `RESET` `Z=0`).
+- **Dlaczego 6 znaków (a nie 7)?** Ponieważ `Z` jest w **owalu (wyjście Mealy'ego)** — każdemu z 6 bitów wejścia `X` odpowiada dokładnie 1 wyjście w tym samym takcie!
+- Przebieg dla `X = 110010`:
+  - `S0` + `1` $\to$ `SR` (`Z=0`)
+  - `SR` + `1` $\to$ `SR` (`Z=0`)
+  - `SR` + `0` $\to$ owal `Z` $\to$ `SL` (`Z=1`)
+  - `SL` + `0` $\to$ `SL` (`Z=0`)
+  - `SL` + `1` $\to$ owal `Z` $\to$ `SR` (`Z=1`)
+  - `SR` + `0` $\to$ owal `Z` $\to$ `SL` (`Z=1`)
+- **Wynik:** **`001011`**.
+
+### Odpowiedź K3.8 (`14.01.2022`, Zad. 3, 36 pkt) — Zliczanie pary `(Dane[A], Dane[A+1])` bez nakładania
+1. **Część A — Blok Operacyjny (BO): 5 rejestrów/liczników + 2 komparatory + NOR:**
+   - `L_ADR` (licznik w górę: `LE_A`, `CU_A`) — bieżący `ADRES` w pamięci (ładowany `LiczbaA`).
+   - `L_LICZ` (licznik w dół: `LE_B`, `CD_B` + `NOR` $\to$ `ZERO`) — liczba pozostałych nieprzeczytanych słów (ładowany `LiczbaB`).
+   - `R_P1` (`LE_P1`), `R_P2` (`LE_P2`) — rejestry pamiętające wzorcową parę `(Dane[A], Dane[A+1])`.
+   - `L_WYN` (licznik w górę: `RST_W`, `CU_W`) — licznik wystąpień wystawiany na `WYNIK`.
+   - `CMP1` (`Dane == R_P1` $\to$ `EQ1`) oraz `CMP2` (`Dane == R_P2` $\to$ `EQ2`).
+```mermaid
+flowchart LR
+    LA["LiczbaA"] --> LADR["L_ADR (LE_A, CU_A)"] --> ADR(["ADRES"])
+    LB["LiczbaB"] --> LLICZ["L_LICZ (LE_B, CD_B)"] --> NOR["NOR"] --> Z(["ZERO"])
+    D["Dane (z pamięci)"] --> RP1["R_P1 (LE_P1)"] --> CMP1["CMP1"] --> EQ1(["EQ1"])
+    D --> RP2["R_P2 (LE_P2)"] --> CMP2["CMP2"] --> EQ2(["EQ2"])
+    D --> CMP1
+    D --> CMP2
+    LW["L_WYN (RST_W, CU_W)"] --> WYN(["WYNIK"])
+```
+2. **Część B — Diagram ASM (`S0..S5`, 6 stanów, bez nakładania, obsługuje pułapkę prefiksu np. `2,3,2,2,3`!):**
+   - `S0` *(oczekiwanie)*: romb `Start`: `0 -> S0`; `1 ->` owal `LE_A, LE_B, RST_W` (`L_ADR<-A, L_LICZ<-B, L_WYN<-0`) `-> S1`.
+   - `S1` *(wczytanie 1. wzorca)*: prostokąt `LE_P1, CU_A, CD_B` (`R_P1<-Dane[A], ADR++, LICZ--`) `-> S2`.
+   - `S2` *(wczytanie 2. wzorca + zaliczenie 1. pary)*: prostokąt `LE_P2, CU_A, CD_B, CU_W` (`R_P2<-Dane[A+1], ADR++, LICZ--, WYNIK<-1`) `-> S3`.
+   - `S3` *(szukanie 1. elementu pary `P1`)*: romb `ZERO`: `1 -> S5`; `0 ->` romb `EQ1`:
+     - `EQ1=0`: owal `CU_A, CD_B` `-> S3` *(idź dalej)*.
+     - `EQ1=1`: owal `CU_A, CD_B` `-> S4` *(znaleziono `P1`, sprawdź następny element!)*.
+   - `S4` *(sprawdzenie 2. elementu pary `P2`)*: romb `ZERO`: `1 -> S5`; `0 ->` romb `EQ2`:
+     - `EQ2=1`: owal `CU_W, CU_A, CD_B` `-> S3` *(znaleziono pełną parę — zalicz i przejdź za parę, bez nakładania!)*.
+     - `EQ2=0`: przejście **bez `CU_A`/`CD_B`** `-> S3` *(KLUCZOWA PUŁAPKA: bieżący element nie pasował do `P2`, ale może zaczynać nową parę jako `P1`, np. drugie `2` w `2,3,2,2,3` — dlatego w `S3` testujemy go jeszcze raz bez cofania adresu!)*.
+   - `S5` *(koniec)*: prostokąt `GOTOWY` `-> S0`.
+   - *(Test na `2,2,2,2,2,3,3,1,2,1`: `S1..S2` zalicza parę `1–2` [`WYN=1`]; `S3` widzi poz. 3 `2==P1` $\to$ `S4` widzi poz. 4 `2==P2` [`WYN=2`, idzie na poz. 5]; `S3` widzi poz. 5 `2==P1` $\to$ `S4` widzi poz. 6 `3!=P2` $\to$ wraca na poz. 6 do `S3`, dalej brak pary $\to$ `WYNIK = 2`!)*
+
 ---
 
 ## Blok 4: Pamięci statyczne SRAM
@@ -262,3 +363,15 @@
 2. **Multiplekser (2 linie adresowe, 16 wejść danych) w pamięci ROM:**
    - Każde wejście multipleksera (zarówno 2 wejścia adresowe wyboru kanału, jak i wszystkie 16 wejść danych) musi być podane na **linie adresowe ROM** $\Rightarrow L_A = 2 + 16 = \mathbf{18}$ linii adresowych ($2^{18}$ słów).
    - Ponieważ 2 wejścia adresowe wybierają 1 z $2^2 = 4$ kanałów, to 16 wejść danych tworzy 4 kanały po $16 / 4 = \mathbf{4}$ bity $\Rightarrow L_D = \mathbf{4}$ linie danych wyjściowych!
+
+### Odpowiedź K4.3 (`22.01.2021 A/B`, 2 × 8 pkt) — Liczba modułów i wejść adresowych demuxa
+1. **Wariant A (`1 KiB × 1 bit` $\to$ `1 Mib × 4 bity`) — KLASYCZNA PUŁAPKA DEMUXA:**
+   - Moduł: $1\text{ KiB} = 8\text{ Kib} = 8192$ słów 1-bitowych ($LA_{mod} = 13$).
+   - Pamięć docelowa: $1\text{ Mib} / 4\text{ b} = 256\text{ Ki}$ słów 4-bitowych ($LA_{doc} = 18$).
+   - Szerokość: $K_{szer} = 4/1 = 4$ moduły w banku. Głębokość: $K_{gl} = 256\text{ Ki} / 8\text{ Ki} = \mathbf{32}$ banki.
+   - Łączna liczba modułów: $4 \times 32 = \mathbf{128}$.
+   - Liczba wejść adresowych demultipleksera = $\log_2(K_{gl}) = \log_2(32) = \mathbf{5}$ (NIE $\log_2(128) = 7$ — demux wybiera **bank**, nie pojedynczy układ!).
+   - **Odpowiedź:** **`128 5`**.
+2. **Wariant B (`1 Kib × 1 bit` $\to$ `1 Mib × 1 bit`):**
+   - $K_{szer} = 1$, $K_{gl} = 1024\text{ Ki} / 1\text{ Ki} = 1024$ banki $\Rightarrow$ $\log_2(1024) = \mathbf{10}$ linii adresowych demuxa.
+   - **Odpowiedź:** **`1024 10`**.

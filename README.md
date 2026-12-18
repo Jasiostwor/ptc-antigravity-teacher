@@ -1,8 +1,8 @@
 # PTC część 2 — Twój korepetytor AI w Google Antigravity
 
-Kompletne, oszczędne tokenowo środowisko do nauki na sprawdzian **„PTC część 2”** (WI PP, dr Rafał Walkowiak, **15.01.2027**, **1,5 h / 30 pkt**).
+Kompletne, oszczędne tokenowo środowisko do nauki na sprawdzian **„PTC część 2”** (WI PP, **15.01.2027**, **1,5 h / 30 pkt**).
 
-W środku masz: 4 kompendia egzaminacyjne, indeks 557 stron slajdów (agent nigdy nie ładuje całych PDF-ów), centrum narzędzi ze stoperem **1,5 h** i 3 interaktywnymi symulatorami HTML, sprawdzanie odręcznych zdjęć z kartki oraz metodykę nauki opartą na badaniach (krótkie rozgrzewki z poprzednich bloków, powtórki błędów `+1d/+3d/+7d` i zakaz oddawania gotowców przed Twoją próbą).
+W środku masz: 4 kompendia egzaminacyjne, **23 autentyczne zadania z kolokwiów (2021–2026)** z **9 wektorowymi schematami 1:1 (`zadania/schematy/*.svg`)**, indeks 557 stron slajdów (agent nigdy nie ładuje całych PDF-ów), centrum narzędzi ze stoperem **1,5 h**, przeglądarką schematów do druku i 3 symulatorami HTML, sprawdzanie odręcznych zdjęć z kartki oraz metodykę nauki opartą na badaniach (krótkie rozgrzewki z poprzednich bloków, powtórki błędów `+1d/+3d/+7d` i zakaz oddawania gotowców przed Twoją próbą).
 
 > **Bezproblemowe aktualizacje (`git pull`):** Twój prywatny profil, plan i błędy żyją w ignorowanym folderze `postep/`. Możesz w dowolnym momencie pobrać nowe poprawki z GitHuba bez konfliktów i bez utraty postępów.
 
@@ -67,12 +67,13 @@ Najważniejsza zasada: **1 czat = 1 blok lub 1 próbne kolokwium**. Nie musisz p
 | :--- | :--- |
 | **`dalej`** | **Codzienny start w nowym czacie:** 3-linijkowy status → 1 krótkie pytanie rozgrzewkowe ze starszego bloku (*interleaving*) → dzisiejszy krok z Twojego planu. |
 | **`status`** | Szybki dashboard gotowości przeliczony na punkty egzaminacyjne (`X / 30 pkt`) + lista zaległych powtórek z `postep/bledy_do_powtorki.md`. |
+| **`quiz`** | Błyskawiczny 5-pytaniowy quiz klikany (`ask_question`) z najczęstszych pułapek egzaminacyjnych → wynik `X/5` + automatyczny zapis pomyłek do powtórki. |
+| **`egzamin`** | 1-kliknięciowy skrót do `/sprawdz-kolokwium`: wybór formatu (**Wariant A:** 4 bloki / 30 pkt vs **Wariant B:** format `16.01.2026` / 70 pkt) + wbudowany timer **90 min** i surowa ocena wg zasad profesora. |
 | **Wklej zdjęcie (`Cmd+V`)** lub napisz **`sprawdź najnowsze`** | Uruchamia `/sprawdz-kartke`: bierze wklejone zdjęcie lub najnowszy plik z `zadania/dzienne/` (automatycznie konwertuje `.HEIC` z iPhone'a na macOS), najpierw wypisuje co odczytał z pisma, a potem wskazuje błędy bez dawania od razu gotowca. |
-| **`/sprawdz-kolokwium`** | Generuje pełny próbny arkusz (**1,5 h = 90 min**) w jednym z 2 autentycznych formatów (**Wariant A:** przekrojowe 4 bloki / 30 pkt; **Wariant B:** format rzeczywistego kolokwium `16.01.2026` — 35 pkt uniwersalny BO/ASM + 10 pkt gotowy ASM + 25/15 pkt wybór 3A/3B), z opcjonalnym timerem i surową oceną wg zasad prowadzącego. |
 | **`ściąga`** | Na dzień przed kolokwium (14.01) generuje w `postep/sciaga_przed_kolokwium.md` 1-stronicową kartę z **Twoich własnych błędów** + kluczowych wzorów. |
 | **`sprawdź aktualizacje`** | Robi `git fetch`, streszcza nowości z GitHuba w 2–3 punktach i pobiera je czystym `git pull --ff-only` bez ruszania `postep/`. |
-| **`/trener-ptc`** | Tryb korepetytora sokratejskiego + 10-minutowe sprinty ze schematycznych tematów (zegar BCD, redukcja, przeplot SRAM). |
-| **`/pdf-materialy`** | Podgląd pojedynczego slajdu dr. Walkowiaka (tekst albo 1 obrazek PNG schematu) zamiast marnowania tokenów na cały PDF. |
+| **`/trener-ptc`** | Tryb korepetytora sokratejskiego + 10-minutowe sprinty ze schematycznych tematów (zegar BCD, redukcja, przeplot SRAM) i okazjonalny humor z `notatki/anegdoty_profesora.md`. |
+| **`/pdf-materialy`** | Podgląd pojedynczego slajdu profesora (tekst albo 1 obrazek PNG schematu) zamiast marnowania tokenów na cały PDF. |
 
 ---
 
@@ -80,11 +81,12 @@ Najważniejsza zasada: **1 czat = 1 blok lub 1 próbne kolokwium**. Nie musisz p
 
 Otwórz plik **`narzedzia/index.html`** w przeglądarce — masz tam w jednej zakładce:
 - **Stoper egzaminacyjny `90:00` (1,5 h)** z podziałem faz na 4 zadania (`15 + 22 + 28 + 15 min` + `10 min` na sprawdzenie) i sygnałem ostrzegawczym na 15 min przed końcem, plus presety **`10:00` (sprint)** i **`02:00` (rozgrzewka)**.
-- **3 interaktywne symulatory (działają offline, zero bibliotek):**
-  1. `symulator_automatow.html` — automaty z wykładu krok po kroku (U2/UZ/NKB + tabele `ROM1`/`ROM2` i wariant 2 ze slajdu 39),
-  2. `trener_redukcji.html` — klikana tablica równoważności (4 przykłady z wykładu i zestawu + animacja propagacji `X1 → X2 → X3`),
-  3. `kalkulator_sram.html` — macierz SRAM, przełącznik `GCS'` (stan `Z`), przeplot oraz własne klikane przypisanie linii do demuxa.
-- **Checklistę ostatnich 10 minut kolokwium** (najczęstsze pułapki punktowe dr. Walkowiaka).
+- **4 narzędzia graficzne i symulatory (działają offline, zero bibliotek):**
+  1. `zadania_graficzne.html` — **przeglądarka schematów 1:1 (SVG + tryb druku czystej kartki)** dla autentycznych zadań `K3.1–K3.7` (BO i ASM) oraz `K4.2` (wykresy czasowe SRAM),
+  2. `symulator_automatow.html` — automaty z wykładu krok po kroku (U2/UZ/NKB + tabele `ROM1`/`ROM2` i wariant 2 ze slajdu 39),
+  3. `trener_redukcji.html` — klikana tablica równoważności (4 przykłady z wykładu i zestawu + animacja propagacji `X1 → X2 → X3`),
+  4. `kalkulator_sram.html` — macierz SRAM, przełącznik `GCS'` (stan `Z`), przeplot oraz własne klikane przypisanie linii do demuxa.
+- **Checklistę ostatnich 10 minut kolokwium** (najczęstsze pułapki punktowe profesora).
 
 ---
 
@@ -103,11 +105,11 @@ Otwórz plik **`narzedzia/index.html`** w przeglądarce — masz tam w jednej za
 | :--- | :---: | :--- |
 | `GEMINI.md` | Trackowany | Stałe zasady projektu (≤ 5.5 KB): zakres, wykluczenia, komendy i hierarchia źródeł. Nigdy nieedytowany podczas nauki. |
 | `szablony/` | Trackowany | Czyste wzory (`profil.md`, `plan_nauki.md`, `bledy_do_powtorki.md`) kopiowane automatycznie raz do `postep/`. |
-| `postep/` | **Ignorowany** | Twój prywatny profil, plan, dziennik błędów (`+1d/+3d/+7d`) i wygenerowana `sciaga_przed_kolokwium.md`. |
+| `postep/` | **Ignorowany** | Twój prywatny profil, plan, dziennik błędów (`+1d/+3d/+7d`), wygenerowana `sciaga_przed_kolokwium.md` oraz opcjonalny plik `moje_anegdoty.md`. |
 | `materialy/` | PDF ignorowane | `zakres1.md`, `zakres2.md` oraz PDF-y wykładowe/ćwiczeniowe (tylko do odczytu — chronione hookiem). |
-| `notatki/` | Trackowany | 4 kompendia (`01..04`) oraz `indeks_slajdow.md` (mapa slajdów w zakresie cz. 2). |
-| `zadania/` | Próbne/zdjęcia ignorowane | `01_zestaw_startowy.md` (9 zadań), **`02_zadania_z_kolokwiow.md` (autentyczne arkusze 2024–2026 + zadania 2026)**, zweryfikowane klucze `*klucz*.md` (chronione przed spoilerem), `dzienne/` na zdjęcia. |
-| `narzedzia/` | Trackowany | `index.html` (hub + stoper 1,5 h), 3 symulatory HTML, `pdf_slajd.swift` (macOS), `pdf_slajd.py` (cross-platform), `check_projekt.py`. |
+| `notatki/` | Trackowany | 4 kompendia (`01..04`), `indeks_slajdow.md` (mapa slajdów w zakresie cz. 2) oraz `anegdoty_profesora.md` (humorystyczne powiedzonka, ładowane on-demand). |
+| `zadania/` | Próbne/zdjęcia ignorowane | `01_zestaw_startowy.md` (9 zadań), **`02_zadania_z_kolokwiow.md` (23 autentyczne zadania 2021–2026)**, **`schematy/*.svg` (9 wektorowych schematów 1:1)**, zweryfikowane klucze `*klucz*.md` (chronione przed spoilerem), `dzienne/` na zdjęcia. |
+| `narzedzia/` | Trackowany | `index.html` (hub + stoper 1,5 h), `zadania_graficzne.html` (schematy 1:1 + druk), 3 symulatory HTML, `pdf_slajd.swift` (macOS), `pdf_slajd.py` (cross-platform), `check_projekt.py`. |
 | `.agents/` | Trackowany | `hooks.json` (`SessionStart` + `/btw`-safe `PreInvocation` + `PreToolUse`), 3 reguły i 6 skilli (`/start`, `/trener-ptc`, `/sprawdz-kartke`, `/sprawdz-kolokwium`, `/pdf-materialy`, `/wizualizator-ptc`). |
 
 Szybki test poprawności środowiska w dowolnym momencie:

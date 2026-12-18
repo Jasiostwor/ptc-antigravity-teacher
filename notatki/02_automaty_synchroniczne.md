@@ -128,7 +128,7 @@ Dla $N$ stanów:
 | `1 -> 0` | `0` | `1` | `-` | `1` |
 | `1 -> 1` | `1` | `0` | `-` | `0` |
 
-### Konwencja wag u dr. Walkowiaka (BARDZO WAŻNE!)
+### Konwencja wag u profesora (BARDZO WAŻNE!)
 Zawsze wypisz jawnie listę argumentów i ich wagi przy funkcji $\Sigma(\dots)$, np.:
 - `DA(QB, QA, WE) = Σ(1, 2, 3, 6, 7), d(4, 5)` — wagi odpowiednio `QB=4, QA=2, WE=1`.
 - Bez podania kolejności/wag prowadzący nie wie, skąd wzięły się numery mintermów!
@@ -158,7 +158,7 @@ Pamięć ROM to nic innego jak **sprzętowa tablica prawdy** (kombinacyjna, bez 
 
 ---
 
-## 6. Wzorce z rzeczywistych kolokwiów dr. Walkowiaka (2024–2026)
+## 6. Wzorce z rzeczywistych kolokwiów profesora (2021–2026)
 
 1. **Komparator szeregowy w kodzie uzupełnieniowym (UZ!) z ramkowaniem `C=1` (`16.01.2026 W1/W2`, 25 pkt — Zad. 3A):**
    - **Krytyczna pułapka bitu znaku (MSB):** w UZ najstarszy bit ma **ujemną wagę** (`-2^{n-1}`), więc na bicie znaku **`A=0, B=1` oznacza `A > B`** (dodatnia > ujemna), a **`A=1, B=0` oznacza `A < B`** — odwrotnie niż na bitach modułu!

@@ -5,8 +5,8 @@ description: Symulator kolokwium „PTC część 2” (1,5 h = 90 minut, 30 punk
 
 # Instrukcja trybu: Symulator Kolokwium PTC cz. 2
 
-## Faza 1: Generowanie arkusza próbnego
-Wygeneruj realistyczny, świeży arkusz kolokwialny w stylu dr. Rafała Walkowiaka i zapisz go jako `zadania/kolokwium_probne_XX.md` (z kolejnym numerem — ignorowany przez `.gitignore`).
+## Faza 1: Generowanie arkusza próbnego *(uruchamiane też skrótem `egzamin`)*
+Wygeneruj realistyczny, świeży arkusz kolokwialny w stylu profesora i zapisz go jako `zadania/kolokwium_probne_XX.md` (z kolejnym numerem — ignorowany przez `.gitignore`).
 
 **Wybór formatu arkusza (czas: 1,5 h = 90 minut):** zaproponuj studentowi przez `ask_question` (albo naprzemiennie przy kolejnych próbach #1, #2, #3):
 - **Wariant A — Pełny przekrój 4 bloków (30 pkt, 90 min):**
@@ -20,7 +20,7 @@ Wygeneruj realistyczny, świeży arkusz kolokwialny w stylu dr. Rafała Walkowia
   - **Zadanie 3A (25 pkt, ~25 min) LUB 3B (15 pkt — „wersja ratunkowa”):** 3A to wielowejściowy automat (np. komparator UZ od LSB/MSB z `C=1`, dodawanie z bitem stopu i błędem `C=1`, mnożenie `×2` w ZM) z grafem minimalnym, tablicą i testem śladu; 3B to 1-wejściowy automat arytmetyczny (`×5` Mealy / `×4` Moore / `-3` UZ).
 - *(W obu wariantach zostaje ~10 min na sprawdzenie pułapek i higienę kartki!)*
 
-**Nagłówek egzaminacyjny w arkuszu:** dodaj na górze zasady prowadzącego (oddzielne kartki z numerem zadania, imieniem, indeksem i datą; opisanie wszelkich skreśleń; ocena proporcjonalna do zakresu opanowanych umiejętności).
+**Nagłówek egzaminacyjny i grafika 1:1 w arkuszu:** dodaj na górze zasady profesora (oddzielne kartki z numerem zadania, imieniem, indeksem i datą; opisanie wszelkich skreśleń; ocena proporcjonalna do zakresu opanowanych umiejętności). **Każde zadanie oparte na schemacie BO, diagramie ASM lub wykresach SRAM MUSI zawierać pełną grafikę** — przy zadaniach bazujących na oryginalnych schematach z banku (`K3.1–K3.7`, `K4.2`) osadź bezpośrednio wektorowy SVG 1:1 (`![...](schematy/*.svg)`) + link do `narzedzia/zadania_graficzne.html#<ID>` (z trybem druku), a dla zupełnie nowych schematów narysuj kompletny diagram **Mermaid** (`[]` prostokąt, `{}` romb, `([])` owal — nigdy sam opis tekstowy)!
 
 **Weryfikacja zadań przed oddaniem arkusza:** Jeśli zadanie zawiera obliczenia (arytmetyka szeregowa, komparator UZ, tabela równoważności, ślady BO/ASM, zawartość ROM, mapowanie/czasy SRAM), zweryfikuj ich spójność krótkim skryptem `python3`.
 
@@ -31,7 +31,7 @@ Nie pokazuj jeszcze odpowiedzi! Przypomnij studentowi, żeby rozwiązał arkusz 
 Gdy student odda odpowiedzi / zdjęcia:
 1. Dla zdjęć najpierw zastosuj krok transkrypcji ze skilla `sprawdz-kartke` (w tym konwersję `.HEIC` na macOS).
 2. Wszystkie obliczenia w kluczu (tabele przejść, ślady, redukcje, HEX/BIN w ROM, przeplot i czasy SRAM) potwierdź w `python3`.
-3. **Zasada oceniania dr. Walkowiaka:** oceniaj rozwiązania częściowo niepoprawne **proporcjonalnie do zakresu opanowanych umiejętności**, a nie do procentu zapisanej kartki (np. narysowanie ładnej tabeli z pomylonym bitem znaku UZ nie daje 90% punktów!). Podaj dokładne rozbicie za co poszły punkty, a gdzie zostały ucięte.
+3. **Zasada oceniania profesora:** oceniaj rozwiązania częściowo niepoprawne **proporcjonalnie do zakresu opanowanych umiejętności**, a nie do procentu zapisanej kartki (np. narysowanie ładnej tabeli z pomylonym bitem znaku UZ nie daje 90% punktów!). Podaj dokładne rozbicie za co poszły punkty, a gdzie zostały ucięte.
 4. Pilnuj autentycznych pułapek punktowych prowadzącego (2024–2026):
    - brak podanych argumentów lub **kolejności malejących wag** przy funkcjach `Σ(...)`,
    - pomylenie poziomów aktywnych (`CS'`, `WE'`, `INIT'`), brak `GCS'` lub niezaznaczenie znakiem `X` **wszystkich** układów w banku SRAM (oraz mylenie `16 B × 1 bit` z 16 słowami zamiast 128!),

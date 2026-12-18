@@ -129,8 +129,17 @@
   </div>
 
   <div class="card">
-    <h2>Interaktywne symulatory</h2>
+    <h2>Interaktywne symulatory i schematy 1:1</h2>
     <div class="sim-grid">
+      <div class="sim-tile">
+        <div>
+          <span class="pill">Bloki 3 &amp; 4 — Kolokwia 2021–2026</span>
+          <h3>Przeglądarka Schematów 1:1 (SVG + Druk)</h3>
+          <p>Wektorowe odwzorowania 1:1 oryginalnych schematów BO (<code>K3.1–K3.5</code>), diagramów ASM (<code>K3.2, K3.6, K3.7</code>) oraz wykresów czasowych SRAM (<code>K4.2</code>) z trybem czystej kartki do druku.</p>
+        </div>
+        <a class="btn-link btn-green" href="./zadania_graficzne.html" target="_blank">Otwórz schematy 1:1 →</a>
+      </div>
+
       <div class="sim-tile">
         <div>
           <span class="pill">Blok 2 — Automaty</span>
@@ -168,7 +177,7 @@
       <li><b>Funkcje wzbudzeń i ROM:</b> czy przy każdym <code>Σ(...)</code> podałeś zmienne w <b>kolejności malejących wag</b> (np. <code>Q2=4, Q1=2, Q0=1</code>)? Czy w ROM dla kodowania <b><code>1 z N</code></b> wziąłeś <code>k = N</code> linii stanu (a nie <code>log2 N</code>)?</li>
       <li><b>ASM / RTL:</b> czy w BO ze wspólną magistralą <code>M0</code> ustawiłeś <code>M0</code> na badane źródło przed testem <code>NOR</code> (<code>ZERO</code>), nie mieszając w 1 takcie <code>M0=1</code> i <code>M0=4</code>? Czy <code>READY</code>/<code>END</code> ma osobny stan ostatni i czy przetestowałeś przypadek brzegowy <code>Z = 0</code>?</li>
       <li><b>Pamięci SRAM:</b> czy przeliczyłeś bajty na słowa (<code>16 B × 1 bit = 128 słów</code>!), podłączyłeś <code>GCS'</code>, zaznaczyłeś znakiem <code>X</code> <b>wszystkie</b> moduły w banku oraz sprawdziłeś wzory czasowe (<code>tAA, tACS, tAW, tDW</code>)?</li>
-      <li><b>Higiena kartki (dr Walkowiak):</b> oddzielne kartki z numerem zadania, imieniem, indeksem i datą; <b>wszelkie skreślenia opisane słownie</b> (wskazana ostateczna postać).</li>
+      <li><b>Higiena kartki (wymogi profesora):</b> oddzielne kartki z numerem zadania, imieniem, indeksem i datą; <b>wszelkie skreślenia opisane słownie</b> (wskazana ostateczna postać).</li>
     </ul>
   </div>
 

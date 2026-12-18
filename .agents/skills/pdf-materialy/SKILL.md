@@ -1,6 +1,6 @@
 ---
 name: pdf-materialy
-description: Oszczędne tokenowo wyszukiwanie i podgląd konkretnych slajdów z PDF-ów dr. Walkowiaka w materialy/ za pomocą notatki/indeks_slajdow.md i narzedzia/pdf_slajd.swift (lub pdf_slajd.py).
+description: Oszczędne tokenowo wyszukiwanie i podgląd konkretnych slajdów z PDF-ów wykładowych profesora w materialy/ za pomocą notatki/indeks_slajdow.md i narzedzia/pdf_slajd.swift (lub pdf_slajd.py).
 ---
 
 # Instrukcja trybu: Oszczędny dostęp do PDF-ów (`materialy/`)
