@@ -48,7 +48,7 @@ Otwórz pierwszy czat w tym projekcie i **wpisz po prostu**:
 
 **Co zrobi za Ciebie agent (automatycznie):**
 1. Po cichu sprawdzi Twój system, Pythona, narzędzie PDF i utworzy Twój prywatny folder `postep/` z szablonów.
-2. Wyświetli Ci **3 klikalne pytania** (kiedy zaczynasz, co sprawiało kłopot w PTC cz. 1, jaki styl pracy wolisz).
+2. Wyświetli Ci **4 klikalne pytania** (kiedy zaczynasz, co sprawiało kłopot w PTC cz. 1, jaki styl pracy wolisz oraz czy agent ma próbować odzywać się stylem profesora z okazjonalnymi anegdotami).
 3. Dobierze wariant planu do liczby dni pozostałych do `15.01.2027`:
    - **Tryb pełny (≥ 14 dni):** wszystkie 4 bloki + 3 próbne kolokwia po **1,5 h / 70 pkt** (cel: 55–70 pkt),
    - **Tryb intensywny (6–13 dni):** skondensowane bloki + codzienne 10-min sprinty + 2 próbne kolokwia po **1,5 h / 70 pkt** (cel: 45–58 pkt),
@@ -65,14 +65,14 @@ Najważniejsza zasada: **1 czat = 1 blok lub 1 próbne kolokwium**. Nie musisz p
 
 | Co wpisać w czacie | Co się stanie |
 | :--- | :--- |
-| **`dalej`** | **Codzienny start w nowym czacie:** 3-linijkowy status → 1 krótkie pytanie rozgrzewkowe ze starszego bloku (*interleaving*) → dzisiejszy krok z Twojego planu. |
+| **`dalej`** | **Codzienny start w nowym czacie (zastępuje wpisywanie `/trener-ptc`):** 3-linijkowy status → 1 krótkie pytanie rozgrzewkowe ze starszego bloku (*interleaving*) → dzisiejszy krok z Twojego planu (w tym styl i anegdoty profesora z `notatki/anegdoty_profesora.md`, jeśli włączyłeś je w konfiguracji). |
 | **`status`** | Szybki dashboard gotowości przeliczony na punkty egzaminacyjne (`X / 70 pkt`) + lista zaległych powtórek z `postep/bledy_do_powtorki.md`. |
 | **`quiz`** | Błyskawiczny 5-pytaniowy quiz klikany (`ask_question`) z najczęstszych pułapek egzaminacyjnych → wynik `X/5` + automatyczny zapis pomyłek do powtórki. |
 | **`egzamin`** | 1-kliknięciowy skrót do `/sprawdz-kolokwium` (**1,5 h / 70 pkt**): wybór formatu (**Wariant A:** 4 bloki w stylu `14.01.2022` vs **Wariant B:** duża synteza BO/ASM + wybór 3A/3B w stylu `16.01.2026`) + wbudowany timer **90 min** i surowa ocena wg zasad profesora. |
 | **Wklej zdjęcie (`Cmd+V`)** lub napisz **`sprawdź najnowsze`** | Uruchamia `/sprawdz-kartke`: bierze wklejone zdjęcie lub najnowszy plik z `zadania/dzienne/` (automatycznie konwertuje `.HEIC` z iPhone'a na macOS), najpierw wypisuje co odczytał z pisma, a potem wskazuje błędy bez dawania od razu gotowca. |
 | **`ściąga`** | Na dzień przed kolokwium (14.01) generuje w `postep/sciaga_przed_kolokwium.md` 1-stronicową kartę z **Twoich własnych błędów** + kluczowych wzorów. |
 | **`sprawdź aktualizacje`** | Robi `git fetch`, streszcza nowości z GitHuba w 2–3 punktach i pobiera je czystym `git pull --ff-only` bez ruszania `postep/`. |
-| **`/trener-ptc`** | Tryb korepetytora sokratejskiego + 10-minutowe sprinty ze schematycznych tematów (zegar BCD, redukcja, przeplot SRAM) i okazjonalny humor z `notatki/anegdoty_profesora.md`. |
+| **`/trener-ptc`** | Opcjonalny skrót, gdy chcesz wskoczyć poza planem w konkretny temat lub 10-minutowy sprint (zegar BCD, redukcja, przeplot SRAM) — na co dzień wystarczy samo `dalej`. |
 | **`/pdf-materialy`** | Podgląd pojedynczego slajdu profesora (tekst albo 1 obrazek PNG schematu) zamiast marnowania tokenów na cały PDF. |
 
 ---
