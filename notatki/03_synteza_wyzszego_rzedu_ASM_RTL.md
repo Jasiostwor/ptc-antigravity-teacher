@@ -98,3 +98,28 @@ Dla $N$ stanów (`S1, S2, ..., SN`) bierzemy **$N$ przerzutników D**. Wyjście 
      - stan 1: `SEL=1, W=1, OE=1` (czyli `CS'=0, WE'=0`, bufor otwarty — adres i dane stabilne),
      - stan 2: `SEL'=1, W'=1, OE=1, LICZ=1` (czyli `CS'=1, WE'=1` — **narastające zbocze `CS'+WE'` zatrzaskuje zapis w SRAM!**, a `OE` trzyma jeszcze dane przez czas podtrzymania $t_{DH}$).
    - Zapamiętaj tę dwutaktową sekwencję zapisu do SRAM — to bardzo ważny niuans z ćwiczeń (slajd 73)!
+
+---
+
+## 6. Wzorce z rzeczywistych kolokwiów (2024–2026 — aż 50–64% punktów!)
+
+W głównym kolokwium ze stycznia 2026 (`16.01.2026 W1/W2`) Blok 3 stanowił **45 z 70 pkt** (Zad. 1: 35 pkt + Zad. 2: 10 pkt). Opanowanie poniższych 4 wzorców daje ogromną przewagę:
+
+1. **Uniwersalny BO ze wspólną magistralą `M0 -> {R1, R2, L, NOR}` (`16.01.2026`: $Z^Z$ i $2^Z$; `10.02.2026`: suma $N$ liczb):**
+   - **Pułapka bramki `NOR` (`ZERO`):** w tym BO bramka `NOR` jest podpięta do **wyjścia `M0`** (wspólnej magistrali), a NIE na stałe do licznika `L`! Żeby zbadać `L == 0`, stan ASM **musi ustawić `M0 = 4`** (wejście z `L`). Dlatego nie można w jednym takcie jednocześnie mnożyć/sumować (`M0 = 1`) i testować `L == 0` (`M0 = 4`) — to muszą być 2 osobne stany!
+   - **Generowanie stałych `0, 1, 2` bez stałych wejść:** jeśli na wejściach `M0` nie ma stałych, wytwarzasz je licznikiem `L`: `RL` (`L<-0`), `C+` (`L<-1`), `M0=4, LE1, C+` — **równoległy trik oszczędzający 1 stan:** na zboczu zegara `R1` zatrzaskuje **starą** wartość `L=1`, a `L` jednocześnie inkrementuje się do `2`!
+   - **Równoległy zapis i test na wspólnej magistrali:** gdy `M0=2` (`Wejście`), w jednym takcie możesz załadować np. `LEL=1` (`L<-Z`) i od razu zbadać `ZERO` (czy `Z == 0`) w rombie tego samego stanu!
+   - **Wymóg osobnego stanu końcowego:** prowadzący wprost wymaga, aby `S0` oczekiwał na `START=1`, a `READY=1` / `END=1` był wystawiany w **osobnym stanie ostatnim** przed powrotem do `S0` (a w zadaniu sumowania `10.02.2026` — wystawiania `READY=1` w stanie poprzedzającym odczyt każdej kolejnej liczby).
+2. **Wyodrębnianie stanów na gotowym diagramie ASM (`16.01.2026 Zad. 2`, 10 pkt):**
+   - **Krytyczna zasada ze slajdu 26 (`ptc_w5_26swp.pdf`):** **klatki operacyjna (prostokąt), decyzyjna (romb) i warunkowa (owal) TEGO SAMEGO STANU nie mogą zawierać tego samego sygnału!** Jeśli prostokąt ma `A, B, C`, a owale pod kolejnym rombem mają `C` i `B`, to prostokąt **musi** być osobnym stanem (inaczej owale łamałyby tę regułę i zniknęły przez pochłanianie!).
+   - Pamiętaj o **5 legalnych kształtach stanu** ze slajdu 23 (`ptc_cw5-6_26.pdf`): (a) prostokąt+romb+owal, (b) prostokąt+romb, (c) **sama klatka decyzyjna + owale** (także kilka powiązanych rombów, slajd 22), (d) sam prostokąt, (e) **sama klatka decyzyjna**.
+   - Dzięki tym regułom ten sam schemat może mieć np. **3 stany** (W1) lub **5 stanów** (W2)!
+   - Jeśli na rombach brak podpisów `0`/`1`, **jawnie zapisz przyjętą konwencję** (np. lewa = `0`, prawa = `1`) i trzymaj się jej we wszystkich równaniach `1 z N`.
+   - **Pułapka pytania o rozmiar ROM „dla tych funkcji”:** przy kodowaniu `1 z N` masz $k = N$ przerzutników (`S1..SN`), więc $L_A = N + m$, $L_D = N + p$ (warto dopisać w nawiasie porównanie dla NKB: $k = \lceil\log_2 N\rceil$).
+3. **Inne realne BO z kolokwiów i wymogi opisu:**
+   - **Rejestry ze `SHR`/`SHL`** (`08.02.2024`: średnia 4 liczb = 3 sumowania + `2× SHR1` = **5 taktów**).
+   - **Pojedynczy subtraktor + `NB` (MSB) + transkoder `U2/NKB`** (`20.02.2024`: NWD — przy `NB=1` transkoder zamienia ujemną różnicę na `|R1-R2|`; **PUŁAPKA `wyjścia`:** ponieważ `wyjście` jest wprost na wyjściu subtraktora, po `ZERO=1` trzeba wyzerować `rejestr2` sygnałem **`RST2`**, aby w końcowym stanie `wyjście = R1 - 0 = NWD`!).
+   - **Adnotacje po prawej stronie stanów** (`26.02.2026`): przy każdym stanie ASM dopisz krótko oczekiwany efekt operacji (np. `R1 = min(R1, R2)`).
+4. **Obowiązkowy test symulacyjny (5 pkt w Zad. 1!):**
+   - Zawsze sprawdź przypadek brzegowy (`Z = 0` lub `N = 1`) oraz przypadek pętlowy (`Z = 3`, `3,1,2,3`, `77 i 35`), wypisując kolejne stany `S0 -> S1 -> ...` i zawartości rejestrów!
+   - *(Pełen zestaw zadań z kolokwiów: `zadania/02_zadania_z_kolokwiow.md`, Zad. K3.1–K3.5.)*

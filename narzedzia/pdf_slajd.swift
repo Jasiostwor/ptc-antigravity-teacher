@@ -24,11 +24,19 @@ let ptc2Scope: [ScopeRule] = [
     ScopeRule(file: "ptc_cw5-6_26.pdf", include: [1...38, 58...63, 67...73, 75...98]),
     ScopeRule(file: "ptcw_14_25v.pdf", include: [2...2, 13...22]),
     ScopeRule(file: "PTCw_pamiec_25.pdf", include: [2...6, 14...19]),
+    ScopeRule(file: "przykladowe zadania 2026.pdf", include: [2...4]),
 ]
+
+let scriptURL = URL(fileURLWithPath: CommandLine.arguments[0]).standardizedFileURL
+let projectRootURL = scriptURL.deletingLastPathComponent().deletingLastPathComponent()
 
 func resolvePDF(_ arg: String) -> URL? {
     let fm = FileManager.default
-    let candidates = [arg, "materialy/\(arg)"]
+    let candidates = [
+        arg,
+        projectRootURL.appendingPathComponent("materialy").appendingPathComponent(arg).path,
+        "materialy/\(arg)",
+    ]
     for path in candidates {
         if fm.fileExists(atPath: path) {
             return URL(fileURLWithPath: path)
@@ -152,7 +160,9 @@ func cmdSearch(query: String, includeAll: Bool) {
     let targets: [(String, [ClosedRange<Int>]?)]
     if includeAll {
         let fm = FileManager.default
-        let files = (try? fm.contentsOfDirectory(atPath: "materialy"))?
+        let rootMat = projectRootURL.appendingPathComponent("materialy").path
+        let matDir = fm.fileExists(atPath: rootMat) ? rootMat : "materialy"
+        let files = (try? fm.contentsOfDirectory(atPath: matDir))?
             .filter { $0.lowercased().hasSuffix(".pdf") }
             .sorted() ?? []
         targets = files.map { ($0, nil) }

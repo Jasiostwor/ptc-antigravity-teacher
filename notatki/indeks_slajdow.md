@@ -87,5 +87,15 @@
 
 ---
 
+## Przykładowe zadania egzaminacyjne 2026 (opcjonalny PDF w `materialy/`)
+
+### `materialy/przykladowe zadania 2026.pdf` (4 str. — **egzamin z całego PTC 1+2; tylko wybrane zadania dotyczą cz. 2!**)
+- **`s2`** *(Blok 4 — SRAM)*: **Wykresy czasowe odczytu i zapisu SRAM** + zadanie liczbowe (`tAA=10, tACS=17, tDW=8, tAW=10, tCW=10, tWP=10`).
+- **`s3` (dół)** *(Blok 1 — Liczniki)*: Test wielokrotnego wyboru o liczniku z 3 przerzutników (pierścieniowy, Gray, `1 z N`, NKB, stany przejściowe; pomiń opcje o pseudopierścieniowym).
+- **`s4` (środek)** *(Blok 2/3 — ROM)*: Realizacja multipleksera (2 wejścia adresowe, 16 wejść danych) w pamięci ROM (min. liczba linii adresowych i danych).
+- ❌ **POMIJAJ na kolokwium cz. 2 (cz. 1 lub egzamin ogólny):** `s1` (mnożenie matrycowe, CLA, sumator iteracyjny `-1`, opóźnienia inercyjne/transportowe), `s3` (góra: optymalizacja łączna `F1, F2`), `s4` (góra: automat mikroprogramowany/mikrokod; dół: `X NOR Y` na MUX-ach, D→JK).
+
+---
+
 ## Pliki z PTC cz. 1 (NIE używać domyślnie — 251 stron poza zakresem cz. 2)
 `ptc1_25.pdf` (76 str.), `PTCw2_25.pdf` (43 str., ewentualnie tylko jako referencja do MUX/DEMUX/komparatora), `funkcje_boolowskie_25_26.pdf` (40 str.), `liczby_binarna_26_27.pdf` (24 str.), `przyklady_25_cw1.pdf` (3 str.).

@@ -163,11 +163,12 @@
   <div class="card">
     <h2>Checklista ostatnich 10 minut kolokwium (przed oddaniem kartki)</h2>
     <ul class="check">
-      <li><b>Liczniki / zegary:</b> czy reset godzin BCD następuje o <code>23:59:59</code> (z <code>TC_M10</code>), a nie o <code>23:00:00</code>? Czy dwa resety aktywne zerem łączysz bramką <b>AND</b> i czy jest <code>INIT'</code>?</li>
-      <li><b>Automaty:</b> czy z każdego stanu wychodzą wszystkie kombinacje wejść (<code>0/1</code> lub <code>00..11</code>)? Czy sprawdziłeś 2. i 3. przebieg propagacji <code>X</code> w tablicy równoważności?</li>
-      <li><b>Funkcje wzbudzeń:</b> czy przy każdym <code>Σ(...)</code> podałeś <b>jawną listę argumentów i ich wagi</b>, np. <code>DA(QB, QA, WE)</code> o wagach <code>(4, 2, 1)</code>?</li>
-      <li><b>ASM / RTL:</b> czy prostokąt = Moore, owal = Mealy? Czy w tym samym stanie NIE modyfikujesz rejestru i jednocześnie nie testujesz jego NOWEJ wartości?</li>
-      <li><b>Pamięci SRAM:</b> czy podłączyłeś globalne <code>GCS'</code> na wejście demultipleksera i sprawdziłeś poziomy aktywne zerem (<code>CS'</code>, <code>WE'</code>, <code>OE'</code>)?</li>
+      <li><b>Liczniki / zegary:</b> czy reset godzin BCD następuje o <code>23:59:59</code> (z <code>TC_M10</code>), a nie o <code>23:00:00</code>? Czy dwa resety aktywne zerem łączysz bramką <b>AND</b>, jest <code>INIT'</code> i ew. <code>Globalny_ENABLE</code>?</li>
+      <li><b>Automaty:</b> czy z każdego stanu wychodzą wszystkie kombinacje wejść? Czy w <b>komparatorze UZ</b> odwróciłeś relację na <b>bicie znaku MSB</b> (<code>0 &gt; 1</code>)? Czy sprawdziłeś 2./3. przebieg <code>X</code> w redukcji i dopisałeś wymagany test śladu?</li>
+      <li><b>Funkcje wzbudzeń i ROM:</b> czy przy każdym <code>Σ(...)</code> podałeś zmienne w <b>kolejności malejących wag</b> (np. <code>Q2=4, Q1=2, Q0=1</code>)? Czy w ROM dla kodowania <b><code>1 z N</code></b> wziąłeś <code>k = N</code> linii stanu (a nie <code>log2 N</code>)?</li>
+      <li><b>ASM / RTL:</b> czy w BO ze wspólną magistralą <code>M0</code> ustawiłeś <code>M0</code> na badane źródło przed testem <code>NOR</code> (<code>ZERO</code>), nie mieszając w 1 takcie <code>M0=1</code> i <code>M0=4</code>? Czy <code>READY</code>/<code>END</code> ma osobny stan ostatni i czy przetestowałeś przypadek brzegowy <code>Z = 0</code>?</li>
+      <li><b>Pamięci SRAM:</b> czy przeliczyłeś bajty na słowa (<code>16 B × 1 bit = 128 słów</code>!), podłączyłeś <code>GCS'</code>, zaznaczyłeś znakiem <code>X</code> <b>wszystkie</b> moduły w banku oraz sprawdziłeś wzory czasowe (<code>tAA, tACS, tAW, tDW</code>)?</li>
+      <li><b>Higiena kartki (dr Walkowiak):</b> oddzielne kartki z numerem zadania, imieniem, indeksem i datą; <b>wszelkie skreślenia opisane słownie</b> (wskazana ostateczna postać).</li>
     </ul>
   </div>
 

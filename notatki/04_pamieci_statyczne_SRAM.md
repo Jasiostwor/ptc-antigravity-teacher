@@ -20,6 +20,17 @@ Komórka SRAM to układ bistabilny (dwa skrzyżowane inwertery + 2 tranzystory d
   - Zbyt szybka zmiana adresu przed `CS'`/`WE'` (łamie `tAS`/`tAW`) grozi nadpisaniem **złej komórki**.
   - Zbyt krótki impuls `CS'`/`WE'` (łamie `tCW`/`tWP`) albo zmiana danych tuż przed/po zboczu `CS'+WE'` (łamie `tDW`/`tDH`) powoduje **zapis śmieci** — dlatego w Bloku 3 (ASM z SRAM, `ptc_cw5-6_26.pdf` s. 73) zapis trwa **2 takty**: w 1. takcie `CS'=0, WE'=0, OE=1` (spełnia `tAW, tDW, tWP`), a w 2. takcie `CS'=1, WE'=1`, ale `OE` nadal podtrzymuje dane na magistrali (spełnia `tDH`!).
 
+### Obliczanie czasów dostępu SRAM (zadanie liczbowe z `przykladowe zadania 2026.pdf`, s. 2)
+Mierz wszystko względem jednego wspólnego punktu odniesienia (np. $t=0$ = opadające zbocze `CS'`):
+- **Odczyt (`WE' = 1`) — czas pojawienia się poprawnych danych:** muszą upłynąć **wszystkie** czasy dostępu jednocześnie:
+  $$t_{odczyt} = \max(t_{ACS},\; t_{adr} + t_{AA}\;[, t_{OE\_start} + t_{OE}])$$
+  *Przykład (`tAA=10, tACS=17`, adres w $t_{adr}=4\text{ ns}$):* $\max(17,\; 4+10) = \mathbf{17\text{ ns}}$.
+- **Zapis (`CS' = 0, WE' = 0`) — najwcześniejsze poprawne zbocze narastające `CS'+WE'`:**
+  $$t_{zapis} = \max(t_{CW},\; t_{WP\_start} + t_{WP},\; t_{adr} + t_{AW},\; t_{dane} + t_{DW})$$
+  *Przykład (`tCW=tWP=tAW=10, tDW=8`, `CS'` i `WE'` opadają w $0$, adres w $t=5\text{ ns}$, dane w $t=5+5=10\text{ ns}$):*
+  - Impuls `WE'=0` o długości `10 ns` kończy się w $t=10\text{ ns} \Rightarrow$ **NIEPOPRAWNY** (naruszone `tAW` wymaga $15\text{ ns}$ i `tDW` wymaga $18\text{ ns}$!).
+  - Najwcześniejszy poprawny zapis: $\max(10,\; 10,\; 5+10,\; 10+8) = \mathbf{18\text{ ns}}$.
+
 ---
 
 ## 2. Obliczanie pojemności, liczby słów i linii adresowych
@@ -103,3 +114,16 @@ Masz **dwa poprawne sposoby** (najlepszy i najczęściej oczekiwany to sposób 1
 1. Zapisz szukany adres globalny w systemie binarnym na $LA_{doc}$ bitach ($A_{LA-1} \dots A_0$).
 2. Odczytaj bity podłączone do wejść adresowych **demultipleksera** (w kolejności od MSB do LSB demuxa) $\Rightarrow$ numer wyjścia demuxa wskazuje **bank/moduł**.
 3. Odczytaj pozostałe bity podłączone do wejść adresowych **modułu** (w kolejności od jego najstarszego do najmłodszego wejścia) $\Rightarrow$ to jest **adres wewnętrzny słowa** w tym module!
+
+---
+
+## 5. Pułapki z rzeczywistych kolokwiów (`08.02.2024`, zadania 2026)
+
+1. **Moduł podany w bajtach przy słowie 1-bitowym (`08.02.2024`, Zad. 1):**
+   - Zapis *„wielkość modułu pamięci to 16 bajtów, a słowo ma 1 bit”* oznacza $16 \cdot 8 = \mathbf{128\text{ słów} \times 1\text{ bit}}$ ($LA_{mod} = 7$ linii adresowych), a NIE 16 słów!
+   - Do zbudowania `512 × 8b` potrzeba wtedy $K_{szer} = 8/1 = 8$ i $K_{gl} = 512/128 = 4 \Rightarrow \mathbf{32\text{ moduły}}$.
+2. **Zaznaczanie znakiem `X` modułów przechowujących dany adres (np. `300`):**
+   - Jeśli słowo jest rozbite na $K_{szer}$ modułów (wydłużanie słowa, np. 8 układów 1-bitowych na słowo 8-bitowe), to znakiem `X` musisz oznaczyć **WSZYSTKIE $K_{szer}$ modułów w wybranym banku**, a nie tylko jeden układ!
+3. **Konwencja rysowania magistral na kolokwium:**
+   - Rysuj każdą magistralę jako **pojedynczą linię z ukośnikiem i liczbą bitów obok** (np. `7` dla `A0..A6`, `8` dla `D0..D7`, `2` dla linii do demultipleksera).
+   - *(Zadania treningowe z kolokwiów: `zadania/02_zadania_z_kolokwiow.md`, Zad. K4.1–K4.2.)*

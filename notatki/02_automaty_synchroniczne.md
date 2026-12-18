@@ -155,3 +155,25 @@ Pamięć ROM to nic innego jak **sprzętowa tablica prawdy** (kombinacyjna, bez 
    - Jeden `ROM` o adresie `(Stan bieżący, Wejście)` i danych `(Stan następny, Wyjście_następnego_stanu)`.
    - Zarówno `Stan następny`, jak i `Wyjście` przechodzą przez przerzutniki D (Rejestr) taktowane wspólnym `CLK`! Dzięki temu wyjście zmienia się czysto synchronicznie ze stanem (jak w Moore'a).
    - *Uwaga:* Jeśli wyjście byłoby wzięte bezpośrednio z jednego ROM-u (bez rejestru na wyjściu), to nawet jeśli w tabeli nie zależy od wejścia, przy zmianie wejścia na adresie ROM-u mogłyby się pojawić chwilowe zakłócenia (szpilki)!
+
+---
+
+## 6. Wzorce z rzeczywistych kolokwiów dr. Walkowiaka (2024–2026)
+
+1. **Komparator szeregowy w kodzie uzupełnieniowym (UZ!) z ramkowaniem `C=1` (`16.01.2026 W1/W2`, 25 pkt — Zad. 3A):**
+   - **Krytyczna pułapka bitu znaku (MSB):** w UZ najstarszy bit ma **ujemną wagę** (`-2^{n-1}`), więc na bicie znaku **`A=0, B=1` oznacza `A > B`** (dodatnia > ujemna), a **`A=1, B=0` oznacza `A < B`** — odwrotnie niż na bitach modułu!
+   - **Od LSB (`W1`):** `C=1` oznacza pierwszy lub ostatni bit; `S0` (spoczynek), `S1` (EQ), `S2` (GT), `S3` (LT). Gdy przychodzi ostatni bit (`C=1` w `S1/S2/S3`), jest to **bit znaku**: jeśli `A=B`, o wyniku decyduje bieżący stan (`S1->00`, `S2->10`, `S3->01`); jeśli `A≠B`, znak natychmiast nadpisuje wynik (`01 -> 10 [A>B]`, `10 -> 01 [A<B]`) i automat wraca do `S0`.
+   - **Od MSB (`W2`):** `C=1` ze stanu `S0` to od razu **bit znaku** (`00/11 -> S1`, `01 -> S2 [A>B]`, `10 -> S3 [A<B]`). Po wejściu do `S2` lub `S3` wynik jest już rozstrzygnięty aż do końcowego `C=1` (powrót do `S0` z wynikiem `10`/`01`).
+2. **Ramkowanie ciągu, bit stopu i sygnalizacja błędu (`10.02.2026`, `26.02.2026`):**
+   - W realnych zadaniach liczby przychodzą ciągle z sygnałem obecności (`A=1`/`X=1`) albo granic (`B=1`/`C=1` na LSB i MSB).
+   - **Wzorzec błędu (`10.02.2026`, `+2` w NKB):** jeśli po końcu liczby (`X=0`) trzeba jeszcze wypisać końcowe przeniesienie, to **następny takt musi być bitem stopu (`AB=00`)**. Jeśli w trakcie tego taktu pojawi się już kolejna liczba (`X=1`), stan bitu stopu zapętla się, wystawiając błąd `C=1` aż do końca ignorowanej liczby!
+3. **Uogólnienie mnożenia szeregowego (`16.01.2026 W1/W2` — „wersje ratunkowe” 3B + kolokwium ZM):**
+   - **Mealy `×K` w NKB (od LSB):** dokładnie **$K$ stanów** (przeniesienie $c \in \{0, \dots, K-1\}$), dla bitu $x$: $S = K \cdot x + c$, $y = S \bmod 2$, $c^+ = \lfloor S/2 \rfloor$ (dla `×5`: 5 stanów `c=0..4`).
+   - **Moore `×4` w NKB (od LSB):** przesunięcie o 2 bity = opóźnienie o 2 takty; stan pamięta trójkę `(wyjście_teraz, bit_za_1_takt, bit_za_2_takty)` $\Rightarrow$ **$2^3 = 8$ nierównoważnych stanów**!
+   - **Moore `×2` w Znak-Moduł (ZM, od LSB — 9 stanów):** mnożenie modułu przez 2 dopisuje `0` na LSB, a na końcu wypisuje znak. Jeśli przy nadejściu bitu znaku (`B=1`) buforowany najstarszy bit modułu `buf == 0`, to pomijamy to wiodące zero i od razu wypisujemy znak (`L0`/`L1`) — dzięki temu potrzeba tylko **9 stanów** zamiast 11!
+4. **Pułapka ROM przy kodowaniu `1 z N` (`08.02.2024`, `16.01.2026 Zad. 2`):**
+   - W kodowaniu `1 z N` liczba przerzutników (bitów stanu) to **$k = N$**, a NIE $\lceil \log_2 N \rceil$! Dla 5-stanowego automatu z 1 wejściem ROM ma $L_A = 5 + 1 = 6$ linii adresowych (64 słowa), a nie $3 + 1 = 4$!
+5. **Obowiązkowe testy śladu i format `Σ(...)`:**
+   - Prawie każde zadanie wymaga jawnego **testu przebiegu** (`S0 S1 S2 ...` + wyjścia, np. dla `-4` i `2` albo `15` i `10`) — zawsze sprawdź znaki i bity od LSB/MSB!
+   - Przy funkcjach wzbudzeń `Fi(...) = Σ(...)` prowadzący wymaga wypisania zmiennych **w kolejności malejących wag** (`26.02.2026`).
+   - *(Pełen zestaw zadań z kolokwiów: `zadania/02_zadania_z_kolokwiow.md`, Zad. K2.1–K2.6.)*

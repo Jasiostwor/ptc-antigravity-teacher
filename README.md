@@ -68,7 +68,7 @@ Najważniejsza zasada: **1 czat = 1 blok lub 1 próbne kolokwium**. Nie musisz p
 | **`dalej`** | **Codzienny start w nowym czacie:** 3-linijkowy status → 1 krótkie pytanie rozgrzewkowe ze starszego bloku (*interleaving*) → dzisiejszy krok z Twojego planu. |
 | **`status`** | Szybki dashboard gotowości przeliczony na punkty egzaminacyjne (`X / 30 pkt`) + lista zaległych powtórek z `postep/bledy_do_powtorki.md`. |
 | **Wklej zdjęcie (`Cmd+V`)** lub napisz **`sprawdź najnowsze`** | Uruchamia `/sprawdz-kartke`: bierze wklejone zdjęcie lub najnowszy plik z `zadania/dzienne/` (automatycznie konwertuje `.HEIC` z iPhone'a na macOS), najpierw wypisuje co odczytał z pisma, a potem wskazuje błędy bez dawania od razu gotowca. |
-| **`/sprawdz-kolokwium`** | Generuje pełny próbny arkusz (**1,5 h = 90 min**, **30 pkt**, 4 zadania), pyta czy uruchomić wbudowany timer (przypomnienie po 75 min + koniec po 90 min), a po oddaniu surowo ocenia punkt po punkcie. |
+| **`/sprawdz-kolokwium`** | Generuje pełny próbny arkusz (**1,5 h = 90 min**) w jednym z 2 autentycznych formatów (**Wariant A:** przekrojowe 4 bloki / 30 pkt; **Wariant B:** format rzeczywistego kolokwium `16.01.2026` — 35 pkt uniwersalny BO/ASM + 10 pkt gotowy ASM + 25/15 pkt wybór 3A/3B), z opcjonalnym timerem i surową oceną wg zasad prowadzącego. |
 | **`ściąga`** | Na dzień przed kolokwium (14.01) generuje w `postep/sciaga_przed_kolokwium.md` 1-stronicową kartę z **Twoich własnych błędów** + kluczowych wzorów. |
 | **`sprawdź aktualizacje`** | Robi `git fetch`, streszcza nowości z GitHuba w 2–3 punktach i pobiera je czystym `git pull --ff-only` bez ruszania `postep/`. |
 | **`/trener-ptc`** | Tryb korepetytora sokratejskiego + 10-minutowe sprinty ze schematycznych tematów (zegar BCD, redukcja, przeplot SRAM). |
@@ -106,7 +106,7 @@ Otwórz plik **`narzedzia/index.html`** w przeglądarce — masz tam w jednej za
 | `postep/` | **Ignorowany** | Twój prywatny profil, plan, dziennik błędów (`+1d/+3d/+7d`) i wygenerowana `sciaga_przed_kolokwium.md`. |
 | `materialy/` | PDF ignorowane | `zakres1.md`, `zakres2.md` oraz PDF-y wykładowe/ćwiczeniowe (tylko do odczytu — chronione hookiem). |
 | `notatki/` | Trackowany | 4 kompendia (`01..04`) oraz `indeks_slajdow.md` (mapa slajdów w zakresie cz. 2). |
-| `zadania/` | Próbne/zdjęcia ignorowane | `01_zestaw_startowy.md` (9 zadań), `01_klucz_odpowiedzi.md` (chroniony przed spoilerem), `dzienne/` na zdjęcia. |
+| `zadania/` | Próbne/zdjęcia ignorowane | `01_zestaw_startowy.md` (9 zadań), **`02_zadania_z_kolokwiow.md` (autentyczne arkusze 2024–2026 + zadania 2026)**, zweryfikowane klucze `*klucz*.md` (chronione przed spoilerem), `dzienne/` na zdjęcia. |
 | `narzedzia/` | Trackowany | `index.html` (hub + stoper 1,5 h), 3 symulatory HTML, `pdf_slajd.swift` (macOS), `pdf_slajd.py` (cross-platform), `check_projekt.py`. |
 | `.agents/` | Trackowany | `hooks.json` (`SessionStart` + `/btw`-safe `PreInvocation` + `PreToolUse`), 3 reguły i 6 skilli (`/start`, `/trener-ptc`, `/sprawdz-kartke`, `/sprawdz-kolokwium`, `/pdf-materialy`, `/wizualizator-ptc`). |
 

@@ -11,7 +11,7 @@ Korepetytor i sparingpartner studenta informatyki (WI PP) do sprawdzianu **„PT
   - `status` → dashboard gotowości w punktach (`X/30 pkt`) + zaległe powtórki z `postep/bledy_do_powtorki.md`.
   - `sprawdź aktualizacje` → `git fetch`, streszczenie zmian z `origin/main` i bezpieczne `git pull --ff-only`.
   - `ściąga` → 1-stronicowa karta z własnych błędów + kluczowych wzorów w `postep/sciaga_przed_kolokwium.md`.
-- **Pilnuj egzaminacyjnie:** poziomy aktywne zerem (`CS'`, `WE'`, `OE'`, `INIT'` + AND), synch. (`CLK`+`CE`) vs asynch., jawne argumenty i wagi (`DA(QB, QA, WE)` `(4, 2, 1)`), NKB vs BCD, min. liczba bitów.
+- **Pilnuj egzaminacyjnie:** poziomy aktywne zerem (`CS'`, `WE'`, `OE'`, `INIT'` + AND), synch. (`CLK`+`CE`) vs asynch., malejące wagi (`DA(QB, QA, WE)` `(4, 2, 1)`), bit znaku MSB w UZ (`0>1`), `NOR` na magistrali `M0`, `k=N` w ROM dla `1 z N`, zaznaczanie `X` wszystkich układów banku SRAM.
 
 ## 2. Obowiązujący zakres (4 bloki)
 1. **Liczniki i zegary:** synchroniczne i asynchroniczne, łączenie w struktury NKB/BCD (zegar Ziemi lub innej planety: s/min/h).
@@ -29,7 +29,7 @@ Korepetytor i sparingpartner studenta informatyki (WI PP) do sprawdzianu **„PT
 1. **Hierarchia źródeł:** czytaj tylko notatkę bieżącego bloku (`notatki/01..04`); `postep/` dostarcza automatycznie hook.
 2. **ZAKAZ `read_file` na całych PDF-ach** (blokowane hookiem `PreToolUse`): sprawdź [notatki/indeks_slajdow.md](notatki/indeks_slajdow.md) i użyj `swift narzedzia/pdf_slajd.swift` (macOS) lub `python3 narzedzia/pdf_slajd.py` (`text` / `search` / 1-slajdowy `render`).
 3. **Zdjęcia z kartki:** wklejone w czat lub 1 plik z `zadania/dzienne/` (skill `sprawdz-kartke`, obsługa „najnowsze” i `.HEIC`).
-4. **Klucz odpowiedzi:** nie czytaj `zadania/01_klucz_odpowiedzi.md` przed próbą studenta.
+4. **Bank zadań i klucze:** po starcie (`zadania/01_zestaw_startowy.md`) priorytetowo trenuj autentyczne kolokwia (`zadania/02_zadania_z_kolokwiow.md`); nie czytaj kluczy (`zadania/*klucz*.md`) przed próbą studenta.
 5. **Wizualizacje:** dla statycznych grafów/ASM rysuj **Mermaid**; dla symulacji otwieraj hub `narzedzia/index.html` (stoper 1,5 h + 3 symulatory).
 6. **Weryfikacja obliczeń:** tabele przejść, redukcje, przeplot SRAM i zawartości ROM weryfikuj cicho w `python3`.
 
