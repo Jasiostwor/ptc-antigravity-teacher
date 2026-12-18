@@ -104,7 +104,7 @@ Dla $N$ stanów (`S1, S2, ..., SN`) bierzemy **$N$ przerzutników D**. Wyjście 
 
 ---
 
-## 6. Wzorce z rzeczywistych kolokwiów (2024–2026 — aż 50–64% punktów!)
+## 6. Wzorce z rzeczywistych kolokwiów (2021–2026 — aż 50–64% punktów!)
 
 W głównym kolokwium ze stycznia 2026 (`16.01.2026 W1/W2`) Blok 3 stanowił **45 z 70 pkt** (Zad. 1: 35 pkt + Zad. 2: 10 pkt). Opanowanie poniższych 4 wzorców daje ogromną przewagę:
 

@@ -16,7 +16,7 @@ Ten plik jest automatycznie aktualizowany w trakcie nauki w folderze `postep/` (
    - Zawsze zapisuj np. `DA(QB, QA, WE) = Σ(...)` i podaj wagi `(4, 2, 1)`. Brak argumentów/wag w odpowiedzi = strata punktów.
 4. **Sprawdzanie minimalnej liczby bitów i bajtów:**
    - Zawsze najpierw sprawdź zakres wyniku (np. `-64 + -32 = -96` wymaga 8 bitów; w SRAM `16 bajtów × 1 bit` to **128 słów** = 7 linii adresowych, a NIE 16!).
-5. **Top 4 pułapki z rzeczywistych kolokwiów PTC cz. 2 (2024–2026):**
+5. **Top 4 pułapki z rzeczywistych kolokwiów PTC cz. 2 (2021–2026):**
    - **Komparator UZ:** na bicie znaku (MSB) relacja się **odwraca** (`A=0, B=1` $\Rightarrow$ `A > B`, bo dodatnia > ujemna!).
    - **Uniwersalny BO z `M0 -> {R1, R2, L, NOR}`:** bramka `NOR` bada wyjście `M0` — przed testem `ZERO` ustaw `M0` na badane źródło (`M0=4` dla `L`), stałe `1, 2` rób licznikiem `L` (`RL`, `C+`), `READY`/`END` w osobnym stanie ostatnim!
    - **ROM dla kodowania `1 z N`:** liczba linii stanu w adresie ROM to **$k = N$** (nie $\lceil\log_2 N\rceil$!).

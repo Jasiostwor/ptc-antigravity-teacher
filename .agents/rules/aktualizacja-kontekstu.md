@@ -13,11 +13,11 @@ description: Automatyczna, bezobsługowa aktualizacja stanu nauki studenta wył�
 | Zdarzenie (checkpoint) | Co robisz od razu (bez pytania) |
 | :--- | :--- |
 | **Start nowego czatu (w tym `/btw`)** | Hook `.agents/hooks.json` (`SessionStart` + idempotentny `PreInvocation`) automatycznie tworzy brakujące pliki w `postep/` z `szablony/` i wstrzykuje `postep/profil.md`, snapshot z `postep/plan_nauki.md` oraz aktywne błędy z `postep/bledy_do_powtorki.md`. Nie czytaj ich ponownie, jeśli już są w komunikacie systemowym. |
-| **Domknięte zadanie / mikro-zadanie / sprawdzone zdjęcie** | Nadpisujesz snapshot w `postep/plan_nauki.md` (data, szacunek gotowości `X/30 pkt`, **1 konkretny następny krok**) i odhaczasz `[x]`, jeśli dotyczy punktu z planu. |
+| **Domknięte zadanie / mikro-zadanie / `quiz` / sprawdzone zdjęcie** | Nadpisujesz snapshot w `postep/plan_nauki.md` (data, szacunek gotowości `X/70 pkt`, **1 konkretny następny krok**) i odhaczasz `[x]`, jeśli dotyczy punktu z planu. |
 | **Przerobiona sekcja teorii / zmiana bloku** | Aktualizujesz szacunek gotowości w snapshocie `postep/plan_nauki.md` i ustawiasz kolejny krok. |
 | **Istotny błąd koncepcyjny lub punktowy** | Dopisujesz 1 linię do `postep/bledy_do_powtorki.md` w formacie `- [YYYY-MM-DD | Blok X | powtórka: YYYY-MM-DD | seria: 0/2] błąd → recepta` (spaced retrieval: `+1d`, potem `+3d`, potem `+7d`). Po **2 kolejnych bezbłędnych powtórkach** oznaczasz `[OPANOWANE]` lub usuwasz. |
-| **Ocenione kolokwium próbne** | Wpisujesz wynik (`X / 30 pkt`) i 2–3 priorytety do snapshotu w `postep/plan_nauki.md` + błędy do `postep/bledy_do_powtorki.md`. |
-| **Sygnał studenta o stylu/tempie nauki** *(nawet mimochodem, np. „za długo”, „od razu zadania”, „to już pamiętam”)* | Aktualizujesz **wyłącznie `postep/profil.md`** (zastępując stare zapisy, limit **max 15 linii**). Nigdy nie edytuj `GEMINI.md`! |
+| **Ocenione kolokwium próbne** | Wpisujesz wynik (`X / 70 pkt`) i 2–3 priorytety do snapshotu w `postep/plan_nauki.md` + błędy do `postep/bledy_do_powtorki.md`. |
+| **Sygnał studenta o stylu/tempie nauki** *(nawet mimochodem, np. „za długo”, „od razu zadania”, „to już pamiętam”)* | Aktualizujesz **wyłącznie `postep/profil.md`** (zastępując stare zapisy, docelowo **max 6 niepustych linii**, żeby mieścił się w oknie hooka). Nigdy nie edytuj `GEMINI.md`! |
 | **Domknięcie całego bloku lub długa rozmowa (~12+ tur)** | Zapisujesz czysty snapshot w `postep/plan_nauki.md` i w 1 zdaniu sugerujesz przejście do nowego czatu dla oszczędności tokenów. |
 
 ## 2. Higiena i twarde zakazy

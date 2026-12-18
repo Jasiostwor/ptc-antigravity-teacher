@@ -22,9 +22,9 @@ Użyj narzędzia `ask_question`, aby zebrać 3 odpowiedzi bez zmuszania studenta
 
 ## Krok 3: Zbuduj spersonalizowany plan (oparty na zasadach nauki z kontekstu)
 Policz liczbę dni pozostałych do **15.01.2027** i dobierz strukturę planu:
-- **Tryb pełny (≥ 14 dni, cel 25–30 pkt):** Faza 1 (Blok 1 + Blok 4 — szybkie punkty) → Faza 2 (Blok 2: Automaty + redukcja + ROM) → Faza 3 (Blok 3: ASM/RTL + 1 z N + ROM) → Faza 4 (**3 próbne kolokwia po 1,5 h** + 2 dni buforowe + lekki dzień 14.01 bez nowego materiału).
-- **Tryb intensywny (6–13 dni, cel 20–25 pkt):** skondensowane 4 bloki + codzienne 10-min sprinty + **2 próbne kolokwia po 1,5 h** + 1 dzień buforowy.
-- **Tryb ratunkowy (≤ 5 dni, cel 18–21 pkt — pewne zaliczenie):** priorytet na najbardziej schematyczne punkty: Blok 1 (zegar BCD/NKB) + Blok 4 (SRAM + przeplot) + redukcja tablicą i ROM z Bloku 2 + kodowanie `1 z N` z Bloku 3 + **1 próbne kolokwium (1,5 h)**.
+- **Tryb pełny (≥ 14 dni, cel 55–70 pkt):** Faza 1 (Blok 1 + Blok 4 — szybkie punkty) → Faza 2 (Blok 2: Automaty + redukcja + ROM) → Faza 3 (Blok 3: ASM/RTL + 1 z N + ROM) → Faza 4 (**3 próbne kolokwia po 1,5 h / 70 pkt** + 2 dni buforowe + lekki dzień 14.01 bez nowego materiału).
+- **Tryb intensywny (6–13 dni, cel 45–58 pkt):** skondensowane 4 bloki + codzienne 10-min sprinty + **2 próbne kolokwia po 1,5 h / 70 pkt** + 1 dzień buforowy.
+- **Tryb ratunkowy (≤ 5 dni, cel 40–48 pkt — pewne zaliczenie):** priorytet na najbardziej schematyczne punkty: Blok 1 (zegar BCD/NKB) + Blok 4 (SRAM + przeplot) + redukcja tablicą i ROM z Bloku 2 + kodowanie `1 z N` z Bloku 3 + **1 próbne kolokwium (1,5 h / 70 pkt)**.
 
 W każdy plan **obowiązkowo wbuduj**:
 - 2-minutowe rozgrzewki *interleaving* na starcie każdej sesji z nowego bloku,
@@ -33,6 +33,6 @@ W każdy plan **obowiązkowo wbuduj**:
 - dzień 14.01 zarezerwowany na lekką powtórkę i komendę `ściąga` (bez nowego materiału).
 
 ## Krok 4: Zapis wyłącznie w `postep/` i gotowość do startu
-1. Jeśli sesja jest w trybie `/plan`, przedstaw gotowy harmonogram do zatwierdzenia, a po akceptacji zapisz go do `postep/plan_nauki.md` (z sekcją `## Aktualny status` max 10 linii i linią `Gotowość (szacunek): 0/30 pkt`).
-2. Zapisz zwięzły profil studenta w `postep/profil.md` (max 15 linii, usuń znacznik `[DO UZUPEŁNIENIA NA STARCIE]`).
-3. Wypisz krótkie podsumowanie stanu środowiska (OS, PDF, check) i zaproponuj przez `ask_question`, czy od razu zaczynamy pierwszy blok, czy kończymy konfigurację (następny czat wystarczy zacząć jednym słowem `dalej`).
+1. Jeśli sesja jest w trybie `/plan`, przedstaw gotowy harmonogram do zatwierdzenia, a po akceptacji zapisz go do `postep/plan_nauki.md` (z sekcją `## Aktualny status` max 10 linii i linią `Gotowość (szacunek): 0/70 pkt`).
+2. Zapisz zwięzły profil studenta w `postep/profil.md` (**max 6 niepustych linii**, żeby cały profil mieścił się bez ucinania w oknie hooka, i usuń znacznik `[DO UZUPEŁNIENIA NA STARCIE]`).
+3. Wypisz krótkie podsumowanie stanu środowiska (OS, PDF, check), przypomnij jednosłowne komendy (`dalej`, `quiz`, `egzamin`, `status`) i zaproponuj przez `ask_question`, czy od razu zaczynamy pierwszy blok, czy kończymy konfigurację.

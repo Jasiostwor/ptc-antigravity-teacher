@@ -109,7 +109,7 @@ Przykład: *Planeta X: minuta = 40 sekund, godzina = 25 minut, doba = 16 godzin.
 
 ---
 
-## 5. Wzorce i pułapki z rzeczywistych kolokwiów (2024–2026)
+## 5. Wzorce i pułapki z rzeczywistych kolokwiów (2021–2026)
 
 1. **`Globalny_ENABLE = 0` (zamrażanie licznika/zegara):**
    - W strukturze synchronicznej wpinasz `Globalny_ENABLE` jako `CE` pierwszego modułu (`T0 = Globalny_ENABLE`) — ponieważ `TC_i = CE_i * MAX_i`, dla `Globalny_ENABLE = 0` żaden przerzutnik i żaden kolejny stopień nie zmieni stanu (uważaj też, by `SRST` godzin w `23:59:59` zależało od `TC_M10`, czyli pośrednio od `Globalny_ENABLE`!).

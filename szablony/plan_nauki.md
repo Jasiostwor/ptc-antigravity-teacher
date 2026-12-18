@@ -5,7 +5,7 @@
 
 ## Aktualny status (szybki start nowej sesji)
 - **Ostatnio ukończone:** brak (świeży start — wpisz `/plan` + `start` w pierwszym czacie).
-- **Gotowość (szacunek):** `0/30 pkt` (Blok 1: 0/7 | Blok 2: 0/9 | Blok 3: 0/8 | Blok 4: 0/6).
+- **Gotowość (szacunek):** `0/70 pkt` (Blok 1: 0/15 | Blok 2: 0/20 | Blok 3: 0/20 | Blok 4: 0/15).
 - **Następny krok:** Onboarding + personalizacja planu (`/start`), potem Faza 1 (Blok 1 lub Blok 4).
 - **Aktywne pułapki do pilnowania:** do uzupełnienia po onboardingu.
 
@@ -13,16 +13,16 @@
 
 ## Harmonogram dzień po dniu (30.12.2026 – 15.01.2027)
 
-### Faza 1: Szybkie, pewne punkty (30.12 – 02.01) — Blok 1 + Blok 4 (~13/30 pkt)
+### Faza 1: Szybkie, pewne punkty (30.12 – 02.01) — Blok 1 + Blok 4 (~30/70 pkt)
 - [ ] **30.12 (śr, wolne, 2,5–3 h) — Blok 1: Liczniki i zegary (synch. vs asynch., NKB vs BCD)**
   - Przerobić `notatki/01_liczniki_i_zegary.md` i schematy prowadzącego (`liczniki.pdf` `s47–50`, `PTCw3_25.pdf` `s41–43`).
   - Narysować na kartce zegar Ziemi BCD (synchroniczny i asynchroniczny — Zad. 1.2 z `zadania/01_zestaw_startowy.md`) → `/sprawdz-kartke`.
 - [ ] **31.12 (czw, Sylwester, 30–45 min) — Blok 1: Zegar obcej planety + zadania z kolokwiów (domknięcie bloku)**
-  - Rozwiązać na kartce Zad. 1.1 (Kepler-PTC) + Zad. K1.1–K1.3 z `zadania/02_zadania_z_kolokwiow.md` (sekwencja `0,4,2,3,5` na T, mod-20 + RS + `Globalny_ENABLE`, test 3 przerzutników) → `/sprawdz-kartke`.
+  - Rozwiązać na kartce Zad. 1.1 (Kepler-PTC) + Zad. K1.1–K1.4 z `zadania/02_zadania_z_kolokwiow.md` (sekwencja `0,4,2,3,5` na T, mod-20 + RS + `Globalny_ENABLE`, test 3 przerzutników, zegar `24:60` w NKB) → `/sprawdz-kartke`.
 - [ ] **01.01 (pt, Nowy Rok) — WOLNE** (0 min nauki).
 - [ ] **02.01 (sob, weekend, 2,5–3 h) — Blok 4: Pamięci statyczne SRAM (całość)**
   - Przerobić `notatki/04_pamieci_statyczne_SRAM.md`, slajdy `PTCw_pamiec_25.pdf` `s2–6, 14–19` i przeklikać `narzedzia/kalkulator_sram.html`.
-  - Rozwiązać na kartce Zad. 4.1–4.2 oraz Zad. K4.1–K4.2 z `zadania/02_zadania_z_kolokwiow.md` (`512×8b` z `16 B × 1 bit`, adres `300` znakiem `X` + czasy dostępu `tAA/tACS/tAW/tDW`) → `/sprawdz-kartke`.
+  - Rozwiązać na kartce Zad. 4.1–4.2 oraz Zad. K4.1–K4.3 z `zadania/02_zadania_z_kolokwiow.md` (`512×8b` z `16 B × 1 bit`, adres `300` znakiem `X`, czasy dostępu z `zadania_graficzne.html#K4.2` oraz przeplot parzyste/nieparzyste) → `/sprawdz-kartke`.
 
 ### Faza 2: Automaty synchroniczne (03.01 – 05.01) — Blok 2
 - [ ] **03.01 (nd, weekend, 2,5–3 h) — Blok 2 (cz. 1): Grafy Mealy vs Moore + komparator UZ i ramkowanie**
@@ -41,13 +41,13 @@
   - Rozwiązać na kartce **Zad. K3.1** (`16.01.2026`, 35 pkt: $Z^Z$ lub $2^Z$ na BO z `M0 -> {R1,R2,L,NOR}` + test dla `Z=0` i `Z=3`) → `/sprawdz-kartke`.
 - [ ] **07.01 (czw, zajęcia, 1–1,5 h) — Blok 3 (cz. 2): Wyodrębnianie stanów ASM + BS w `1 z N` + ROM**
   - Przerobić `notatki/03_synteza_wyzszego_rzedu_ASM_RTL.md` (sek. 4A) + `ptc_cw5-6_26.pdf` `s23, s36–37`.
-  - Rozwiązać na kartce **Zad. K3.2** (`16.01.2026`, 10 pkt: gotowy ASM na 3 i 5 stanów + `1 z N` + ROM) oraz Zad. K3.3 (`10.02.2026`: suma $N$ liczb z `READY`/`END`) → `/sprawdz-kartke`.
+  - Rozwiązać na kartce **Zad. K3.2** (`16.01.2026`, 10 pkt: gotowy ASM na 3 i 5 stanów + `1 z N` + ROM), **K3.6–K3.7** (schematy 1:1 w `zadania_graficzne.html`) oraz Zad. K3.3 (`10.02.2026`: suma $N$ liczb z `READY`/`END`) → `/sprawdz-kartke`.
 - [ ] **08.01 (pt, zajęcia, 1–1,5 h) — Blok 3 (cz. 3): BS w ROM + BO ze `SHR` / `U2/NKB`**
   - Przerobić `notatki/03_synteza_wyzszego_rzedu_ASM_RTL.md` (sek. 4B) + `ptc_w5_26swp.pdf` `s35–38`.
   - Rozwiązać na kartce Zad. 3.2 (ROM dla NWD) + Zad. K3.4 (średnia 4 liczb ze `SHR` i czas w taktach) i K3.5 (NWD z `U2/NKB`) → `/sprawdz-kartke`.
-- [ ] **09.01 (sob, weekend, 2,5–3 h) — Blok 3 (cz. 4): Warianty z SRAM + Kolokwium próbne #1 (Wariant A: 4 bloki)**
-  - 1 h: przejrzeć układ z SRAM (`ptc_cw5-6_26.pdf` `s68–73`), dzielenie (`s75–77`), mnożenie (`ptcw_14_25v.pdf` `s19–22`).
-  - 2 h: **Kolokwium próbne #1** (`/sprawdz-kolokwium`, Wariant A — 4 bloki, **1,5 h = 90 min** długopisem na kartce) + surowa ocena + wpis do `postep/bledy_do_powtorki.md`.
+- [ ] **09.01 (sob, weekend, 2,5–3 h) — Blok 3 (cz. 4): Warianty z SRAM + Kolokwium próbne #1 (Wariant A: 4 bloki, 70 pkt)**
+  - 1 h: przejrzeć układ z SRAM (`ptc_cw5-6_26.pdf` `s68–73`), dzielenie (`s75–77`), mnożenie (`ptcw_14_25v.pdf` `s19–22`) oraz Zad. K3.8 (filtr 3-próbkowy z SRAM).
+  - 2 h: **Kolokwium próbne #1** (`egzamin` / `/sprawdz-kolokwium`, Wariant A — 4 bloki / 70 pkt, **1,5 h = 90 min** długopisem na kartce) + surowa ocena + wpis do `postep/bledy_do_powtorki.md`.
 
 ### Faza 4: Egzaminy próbne, bufory i łatanie dziur (10.01 – 15.01)
 - [ ] **10.01 (nd, weekend — bufor, 2,5–3 h) — Łatanie dziur po #1 + trening pułapek**
@@ -57,13 +57,13 @@
   - `/sprawdz-kolokwium` (Wariant B: 35 pkt uniwersalny BO/ASM + 10 pkt gotowy ASM + 25/15 pkt 3A/3B, **1,5 h = 90 min** na kartce) + ocena + aktualizacja `postep/bledy_do_powtorki.md`.
 - [ ] **12.01 (wt, zajęcia — bufor, 1–1,5 h) — Dogrywka po #2 + sesja `/grill-me`**
   - Krótkie zadania z 1–2 najsłabszych podtematów + szybki wywiad `/grill-me` z pułapek egzaminacyjnych.
-- [ ] **13.01 (śr, 2 h) — Kolokwium próbne #3 (próba generalna)**
-  - `/sprawdz-kolokwium` w pełnych warunkach egzaminacyjnych (**1,5 h = 90 min**, zero notatek). Cel: ≥ 24/30 pkt w czasie.
+- [ ] **13.01 (śr, 2 h) — Kolokwium próbne #3 (próba generalna, 70 pkt)**
+  - `egzamin` / `/sprawdz-kolokwium` w pełnych warunkach egzaminacyjnych (**1,5 h = 90 min**, zero notatek). Cel: ≥ 56/70 pkt w czasie.
 - [ ] **14.01 (czw, 45–60 min) — Lekka powtórka (BEZ nowego materiału)**
-  - Wpisz `ściąga` (wygeneruje `postep/sciaga_przed_kolokwium.md`), przejrzyj `postep/bledy_do_powtorki.md` + checklistę; 15 min rozgrzewki z pamięci.
+  - Wpisz `ściąga` (wygeneruje `postep/sciaga_przed_kolokwium.md`), przejrzyj `postep/bledy_do_powtorki.md` + checklistę; szybki `quiz` na rozgrzewkę z pamięci.
 - [ ] **15.01 (pt, 13:30 / 15:10) — KOLOKWIUM PTC część 2** (rano maks. 15 min rzutu oka na `postep/bledy_do_powtorki.md`).
 
-> **Plan awaryjny przy poślizgu:** Dni **10.01** i **12.01** to wbudowane bufory. Jeśli wypadnie dzień w tygodniu roboczym (`04–08.01`), przesuwasz temat o 1 dzień i nadrabiasz w niedzielę `10.01`. Minimalny pakiet na pewne zaliczenie (~20–22/30 pkt): Blok 1 + Blok 4 + redukcja/ROM z Bloku 2 + kodowanie `1 z N` z Bloku 3.
+> **Plan awaryjny przy poślizgu:** Dni **10.01** i **12.01** to wbudowane bufory. Jeśli wypadnie dzień w tygodniu roboczym (`04–08.01`), przesuwasz temat o 1 dzień i nadrabiasz w niedzielę `10.01`. Minimalny pakiet na pewne zaliczenie (~42–48/70 pkt): Blok 1 + Blok 4 + redukcja/ROM z Bloku 2 + kodowanie `1 z N` z Bloku 3.
 
 ---
 
