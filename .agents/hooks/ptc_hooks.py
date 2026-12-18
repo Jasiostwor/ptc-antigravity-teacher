@@ -118,6 +118,10 @@ def build_context_message() -> tuple[str, str]:
     if errs:
         parts.append("Aktywne błędy do powtórki (postep/bledy_do_powtorki.md):")
         parts.append(errs)
+    parts.append(
+        "[Auto-zapis postep/: WŁĄCZONY na stałe — po każdym domkniętym zadaniu/błędzie "
+        "od razu aktualizuj postep/plan_nauki.md i postep/bledy_do_powtorki.md bez pytania, także w /btw.]"
+    )
     msg = "\n".join(parts)
     digest = hashlib.sha256(msg.encode("utf-8")).hexdigest()[:12]
     return msg, digest

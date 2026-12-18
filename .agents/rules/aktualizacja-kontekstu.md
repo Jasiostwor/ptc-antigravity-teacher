@@ -1,11 +1,11 @@
 ---
-trigger: model_decision
+trigger: always_on
 description: Automatyczna, bezobsługowa aktualizacja stanu nauki studenta wyłącznie w ignorowanym przez Git folderze postep/ (profil.md, plan_nauki.md, bledy_do_powtorki.md), z zachowaniem bezkonfliktowego git pull. Stosuj na starcie nowej sesji, po zaliczeniu zadania/podtematu/kolokwium, po istotnym błędzie oraz po sygnale studenta o preferowanym stylu pracy.
 ---
 
 # Automatyczna aktualizacja stanu nauki (`postep/`, bez konfliktów przy `git pull`)
 
-**Zasada naczelna 1: każda tura może być ostatnią w tym czacie.** Student nie musi pisać „kończymy na dziś” — stan w `postep/` ma być zawsze aktualny natychmiast po domknięciu kroku.
+**Zasada naczelna 1: każda tura może być ostatnią w tym czacie.** Student nie musi pisać „kończymy na dziś” ani „zapisz postęp” — stan w `postep/` ma być zawsze aktualny natychmiast po domknięciu kroku lub wykryciu istotnego błędu, **bez pytania o pozwolenie** (użytkownik z góry i na stałe zatwierdził automatyczny zapis w `postep/` podczas nauki, również w wątkach pobocznych `/btw`).
 **Zasada naczelna 2: bezkonfliktowe `git pull`.** Podczas nauki zapisuj **wyłącznie w `postep/`** (oraz arkusze próbne w `zadania/kolokwium_probne_XX.md` — oba ignorowane w `.gitignore`). **NIE edytuj** trackowanych plików repo (`GEMINI.md`, `.agents/`, `notatki/`, `szablony/`, `narzedzia/`, `materialy/`) i **NIE rób commitów postępu na `main`**, żeby każdy student mógł w każdej chwili zrobić czyste `git pull` po aktualizacjach repozytorium!
 
 ## 1. Kiedy aktualizować (automatyczne checkpointy w tej samej turze)
